@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "629924598626",
+    "project_id": "heartheard-d4c6e",
+    "storage_bucket": "heartheard-d4c6e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:629924598626:android:e54d17b1d2b5896ba9d23b",
+        "android_client_info": {
+          "package_name": "com.example.heartheard"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBEGZ5zfzJlmHtu8gNkDaW7_qzd9qnkglY"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
