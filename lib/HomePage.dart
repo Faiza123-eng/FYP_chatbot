@@ -1,11 +1,10 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'find_psychologist_page.dart';
-import 'view_profile_page.dart'; // Add the ViewProfilePage import here
+import 'view_profile_page.dart'; 
 
 class HeartHeardApp extends StatelessWidget {
-  const HeartHeardApp({super.key});  // Added const constructor
-
+  const HeartHeardApp({super.key});  
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -14,12 +13,10 @@ class HeartHeardApp extends StatelessWidget {
         primaryColor: const Color(0xFF6B6EAB),
         fontFamily: 'Avenir',
       ),
-      home: const HomePage(),  // Make sure HomePage is const as well
+      home: const HomePage(),  
     );
   }
 }
-
-// ... The rest of your existing code from `main.dart` should remain here
 
 class HomePage extends StatelessWidget {
   const HomePage({super.key});  // Added const constructor
