@@ -29,6 +29,7 @@ class HeartHeardApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
+      debugShowCheckedModeBanner: false,
       home: const Wrapper(),  // Set Wrapper as the initial screen
       routes: {
         '/home': (context) => const HomePage(),  // Define the '/home' route here

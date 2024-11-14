@@ -1,7 +1,11 @@
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'find_psychologist_page.dart';
-import 'view_profile_page.dart'; 
+import 'view_profile_page.dart';
+import 'avatar_page.dart';
+import 'community_support.dart';
+
+
 
 class HeartHeardApp extends StatelessWidget {
   const HeartHeardApp({super.key});  
@@ -83,7 +87,7 @@ class HomePage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            _buildGreetingCard(),
+            _buildGreetingCard(context),
             const SizedBox(height: 16),
             _buildMoodCheckSection(), // Moved to the top here
             const SizedBox(height: 16),
@@ -143,7 +147,7 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildGreetingCard() {
+  Widget _buildGreetingCard(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(12),
@@ -183,7 +187,12 @@ class HomePage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           ElevatedButton.icon(
-            onPressed: () {},
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => const AvatarPage()), // Navigate to AvatarPage
+              );
+            },
             icon: const Icon(Icons.face, color: Colors.white),
             label: const Text(
               'Start Chat with Avatar',
@@ -198,6 +207,23 @@ class HomePage extends StatelessWidget {
               elevation: 10,
             ),
           ),
+
+          // ElevatedButton.icon(
+          //   onPressed: () {},
+          //   icon: const Icon(Icons.face, color: Colors.white),
+          //   label: const Text(
+          //     'Start Chat with Avatar',
+          //     style: TextStyle(color: Colors.white),
+          //   ),
+          //   style: ElevatedButton.styleFrom(
+          //     backgroundColor: const Color(0xFF3A3B42),
+          //     padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 28),
+          //     shape: RoundedRectangleBorder(
+          //       borderRadius: BorderRadius.circular(30),
+          //     ),
+          //     elevation: 10,
+          //   ),
+          // ),
         ],
       ),
     );
@@ -281,7 +307,12 @@ class HomePage extends StatelessWidget {
         if (text == 'Find Psychologists') {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => FindPsychologistPage()), // Correct navigation
+            MaterialPageRoute(builder: (context) => FindPsychologistPage()), // Navigate to FindPsychologistPage
+          );
+        } else if (text == 'Community Support') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (context) => const CommunitySupportApp()), // Navigate to CommunitySupportApp
           );
         }
       },
