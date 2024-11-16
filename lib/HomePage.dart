@@ -1,14 +1,12 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:heartheard/therapeutic_screen.dart';
 import 'find_psychologist_page.dart';
 import 'view_profile_page.dart';
 import 'avatar_page.dart';
 import 'community_support.dart';
 
-
-
 class HeartHeardApp extends StatelessWidget {
-  const HeartHeardApp({super.key});  
+  const HeartHeardApp({super.key});
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
@@ -17,13 +15,13 @@ class HeartHeardApp extends StatelessWidget {
         primaryColor: const Color(0xFF6B6EAB),
         fontFamily: 'Avenir',
       ),
-      home: const HomePage(),  
+      home: const HomePage(),
     );
   }
 }
 
 class HomePage extends StatelessWidget {
-  const HomePage({super.key});  // Added const constructor
+  const HomePage({super.key}); // Added const constructor
 
   @override
   Widget build(BuildContext context) {
@@ -58,9 +56,13 @@ class HomePage extends StatelessWidget {
                 ),
                 accountName: Text(
                   'User Name',
-                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+                  style: TextStyle(
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white),
                 ),
-                accountEmail: Text('Email@example.com', style: TextStyle(color: Colors.white70)),
+                accountEmail: Text('Email@example.com',
+                    style: TextStyle(color: Colors.white70)),
                 currentAccountPicture: CircleAvatar(
                   backgroundColor: Colors.white,
                   child: Icon(
@@ -138,7 +140,9 @@ class HomePage extends StatelessWidget {
         if (title == 'View Profile') {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => ViewProfilePage()), // Navigate to ViewProfilePage
+            MaterialPageRoute(
+                builder: (context) =>
+                    ViewProfilePage()), // Navigate to ViewProfilePage
           );
         } else {
           Navigator.pop(context); // Close drawer when tapped
@@ -190,7 +194,9 @@ class HomePage extends StatelessWidget {
             onPressed: () {
               Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const AvatarPage()), // Navigate to AvatarPage
+                MaterialPageRoute(
+                    builder: (context) =>
+                        const AvatarPage()), // Navigate to AvatarPage
               );
             },
             icon: const Icon(Icons.face, color: Colors.white),
@@ -301,18 +307,30 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _buildFeatureCard(BuildContext context, {required IconData icon, required String text, required Color color}) {
+  Widget _buildFeatureCard(BuildContext context,
+      {required IconData icon, required String text, required Color color}) {
     return GestureDetector(
       onTap: () {
-        if (text == 'Find Psychologists') {
+        if (text == 'Therapeutic Exercises') {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => FindPsychologistPage()), // Navigate to FindPsychologistPage
+            MaterialPageRoute(
+                builder: (context) =>
+                    TherapeuticScreen()), // Navigate to TherapeuticPage
+          );
+        } else if (text == 'Find Psychologists') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) =>
+                    FindPsychologistPage()), // Navigate to FindPsychologistPage
           );
         } else if (text == 'Community Support') {
           Navigator.push(
             context,
-            MaterialPageRoute(builder: (context) => const CommunitySupportApp()), // Navigate to CommunitySupportApp
+            MaterialPageRoute(
+                builder: (context) =>
+                    const CommunitySupportApp()), // Navigate to CommunitySupportApp
           );
         }
       },

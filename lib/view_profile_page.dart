@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 
 class ViewProfilePage extends StatefulWidget {
+  const ViewProfilePage({super.key});
+
   @override
   _ViewProfilePageState createState() => _ViewProfilePageState();
 }
@@ -29,7 +31,7 @@ class _ViewProfilePageState extends State<ViewProfilePage> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('View Profile'),
+        title: const Text('View Profile'),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16.0),
@@ -57,25 +59,26 @@ class _ViewProfilePageState extends State<ViewProfilePage> {
             children: [
               Text(
                 label,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                style:
+                    const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
               ),
-              SizedBox(height: 5),
+              const SizedBox(height: 5),
               // Text field for editing
-              Container(
+              SizedBox(
                 width: 250,
                 child: TextFormField(
                   controller: controller,
                   decoration: InputDecoration(
-                    border: OutlineInputBorder(),
+                    border: const OutlineInputBorder(),
                     hintText: 'Enter $label',
-                    contentPadding: EdgeInsets.symmetric(horizontal: 10),
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 10),
                   ),
                 ),
               ),
             ],
           ),
           IconButton(
-            icon: Icon(Icons.edit),
+            icon: const Icon(Icons.edit),
             onPressed: () {
               // Handle edit action (showing the TextField already does this)
               setState(() {

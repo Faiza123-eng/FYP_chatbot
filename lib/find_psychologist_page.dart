@@ -21,27 +21,31 @@ class FindPsychologistPage extends StatelessWidget {
     {'name': 'Dr. Frank Moore', 'position': 'Psychologist', 'rating': '4.1'},
   ];
 
+  const FindPsychologistPage({super.key});
+
   void showDoctorDetails(BuildContext context, Map<String, String> doctor) {
     showDialog(
       context: context,
       builder: (BuildContext context) {
         return AlertDialog(
-          contentPadding: EdgeInsets.symmetric(vertical: 20),
+          contentPadding: const EdgeInsets.symmetric(vertical: 20),
           content: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              CircleAvatar(
+              const CircleAvatar(
                 radius: 40,
                 backgroundImage: AssetImage('assets/images/doctor.png'),
               ),
-              SizedBox(height: 10),
-              Text(doctor['name']!, style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 10),
+              Text(doctor['name']!,
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.bold)),
               Text('Specialization: ${doctor['position']}'),
               Text('Rating: ⭐ ${doctor['rating']}'),
-              SizedBox(height: 5),
-              Text('Available Hospitals: Indus, Civil, Ziauddin'),
-              Text('Timings: 9:00 AM - 5:00 PM'),
-              Text('Availability: Available'),
+              const SizedBox(height: 5),
+              const Text('Available Hospitals: Indus, Civil, Ziauddin'),
+              const Text('Timings: 9:00 AM - 5:00 PM'),
+              const Text('Availability: Available'),
             ],
           ),
           actions: [
@@ -49,7 +53,7 @@ class FindPsychologistPage extends StatelessWidget {
               onPressed: () {
                 Navigator.of(context).pop();
               },
-              child: Text('Close'),
+              child: const Text('Close'),
             ),
           ],
         );
@@ -61,10 +65,10 @@ class FindPsychologistPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Find a Psychologist'),
+        title: const Text('Find a Psychologist'),
         actions: [
           IconButton(
-            icon: Icon(Icons.filter_list),
+            icon: const Icon(Icons.filter_list),
             onPressed: () {
               // Add filter functionality here
             },
@@ -79,12 +83,12 @@ class FindPsychologistPage extends StatelessWidget {
               padding: const EdgeInsets.all(8.0),
               child: TextField(
                 decoration: InputDecoration(
-                  contentPadding: EdgeInsets.symmetric(vertical: 15.0),
-                  prefixIcon: Icon(Icons.search),
+                  contentPadding: const EdgeInsets.symmetric(vertical: 15.0),
+                  prefixIcon: const Icon(Icons.search),
                   hintText: 'Search for a doctor...',
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(30.0),
-                    borderSide: BorderSide(color: Colors.grey),
+                    borderSide: const BorderSide(color: Colors.grey),
                   ),
                 ),
               ),
@@ -92,12 +96,14 @@ class FindPsychologistPage extends StatelessWidget {
 
             // Recommended Doctors Section
             Container(
-              padding: EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Recommended Doctors', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
+                  const Text('Recommended Doctors',
+                      style:
+                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
                   SizedBox(
                     height: 170,
                     child: ListView.builder(
@@ -119,17 +125,23 @@ class FindPsychologistPage extends StatelessWidget {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    CircleAvatar(
+                                    const CircleAvatar(
                                       radius: 35,
-                                      backgroundImage: AssetImage('assets/images/doctor.png'),
+                                      backgroundImage: AssetImage(
+                                          'assets/images/doctor.png'),
                                     ),
-                                    SizedBox(height: 8),
-                                    Text(doctor['name']!, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                                    const SizedBox(height: 8),
+                                    Text(doctor['name']!,
+                                        style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold)),
                                     Text(doctor['position']!),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Icon(Icons.star, color: Colors.yellow, size: 14),
+                                        const Icon(Icons.star,
+                                            color: Colors.yellow, size: 14),
                                         Text(' ${doctor['rating']}'),
                                       ],
                                     ),
@@ -148,12 +160,14 @@ class FindPsychologistPage extends StatelessWidget {
 
             // Recent Doctors Section
             Container(
-              padding: EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Recent Doctors', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
+                  const Text('Recent Doctors',
+                      style:
+                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
                   SizedBox(
                     height: 170,
                     child: ListView.builder(
@@ -175,17 +189,23 @@ class FindPsychologistPage extends StatelessWidget {
                                 child: Column(
                                   mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    CircleAvatar(
+                                    const CircleAvatar(
                                       radius: 35,
-                                      backgroundImage: AssetImage('assets/images/doctor.png'),
+                                      backgroundImage: AssetImage(
+                                          'assets/images/doctor.png'),
                                     ),
-                                    SizedBox(height: 8),
-                                    Text(doctor['name']!, style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold)),
+                                    const SizedBox(height: 8),
+                                    Text(doctor['name']!,
+                                        style: const TextStyle(
+                                            fontSize: 14,
+                                            fontWeight: FontWeight.bold)),
                                     Text(doctor['position']!),
                                     Row(
-                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      mainAxisAlignment:
+                                          MainAxisAlignment.center,
                                       children: [
-                                        Icon(Icons.star, color: Colors.yellow, size: 14),
+                                        const Icon(Icons.star,
+                                            color: Colors.yellow, size: 14),
                                         Text(' ${doctor['rating']}'),
                                       ],
                                     ),
@@ -204,15 +224,17 @@ class FindPsychologistPage extends StatelessWidget {
 
             // All Doctors Section
             Container(
-              padding: EdgeInsets.all(8),
+              padding: const EdgeInsets.all(8),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('All Doctors', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
-                  SizedBox(height: 10),
+                  const Text('All Doctors',
+                      style:
+                          TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
+                  const SizedBox(height: 10),
                   ListView.builder(
                     shrinkWrap: true,
-                    physics: NeverScrollableScrollPhysics(),
+                    physics: const NeverScrollableScrollPhysics(),
                     itemCount: allDoctors.length,
                     itemBuilder: (context, index) {
                       var doctor = allDoctors[index];
@@ -226,23 +248,29 @@ class FindPsychologistPage extends StatelessWidget {
                               borderRadius: BorderRadius.circular(15),
                             ),
                             child: Container(
-                              padding: EdgeInsets.all(10),
+                              padding: const EdgeInsets.all(10),
                               child: Row(
                                 children: [
-                                  CircleAvatar(
+                                  const CircleAvatar(
                                     radius: 35,
-                                    backgroundImage: AssetImage('assets/images/doctor.png'),
+                                    backgroundImage:
+                                        AssetImage('assets/images/doctor.png'),
                                   ),
-                                  SizedBox(width: 10),
+                                  const SizedBox(width: 10),
                                   Expanded(
                                     child: Column(
-                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
                                       children: [
-                                        Text(doctor['name']!, style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                                        Text(doctor['name']!,
+                                            style: const TextStyle(
+                                                fontSize: 16,
+                                                fontWeight: FontWeight.bold)),
                                         Text(doctor['position']!),
                                         Row(
                                           children: [
-                                            Icon(Icons.star, color: Colors.yellow, size: 16),
+                                            const Icon(Icons.star,
+                                                color: Colors.yellow, size: 16),
                                             Text(' ${doctor['rating']}'),
                                           ],
                                         ),

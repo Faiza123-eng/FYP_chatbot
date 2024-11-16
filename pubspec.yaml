@@ -24,6 +24,7 @@ flutter:
   uses-material-design: true
 
   assets:
+    - assets/
     - assets/images/homepage.png
     - assets/images/intro_img.png
     - assets/images/male_avatar.jpg
