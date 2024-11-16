@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heartheard/report_screen.dart';
 import 'package:heartheard/therapeutic_screen.dart';
 import 'find_psychologist_page.dart';
 import 'view_profile_page.dart';
@@ -143,6 +144,13 @@ class HomePage extends StatelessWidget {
             MaterialPageRoute(
                 builder: (context) =>
                     ViewProfilePage()), // Navigate to ViewProfilePage
+          );
+        } else if (title == 'View Report') {
+          Navigator.push(
+            context,
+            MaterialPageRoute(
+                builder: (context) =>
+                    ReportScreen()), // Navigate to ReportScreen
           );
         } else {
           Navigator.pop(context); // Close drawer when tapped

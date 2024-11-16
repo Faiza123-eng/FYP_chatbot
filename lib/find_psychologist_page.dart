@@ -13,7 +13,11 @@ class FindPsychologistPage extends StatelessWidget {
   ];
 
   final List<Map<String, String>> allDoctors = [
-    {'name': 'Dr. Alice Brown', 'position': 'Therapist', 'rating': '4.6'},
+    {
+      'const' 'name': 'Dr. Alice Brown',
+      'position': 'Therapist',
+      'rating': '4.6'
+    },
     {'name': 'Dr. Bob White', 'position': 'Psychologist', 'rating': '4.8'},
     {'name': 'Dr. Cindy Lee', 'position': 'Psychiatrist', 'rating': '4.3'},
     {'name': 'Dr. David Green', 'position': 'Therapist', 'rating': '4.0'},
@@ -21,7 +25,7 @@ class FindPsychologistPage extends StatelessWidget {
     {'name': 'Dr. Frank Moore', 'position': 'Psychologist', 'rating': '4.1'},
   ];
 
-  const FindPsychologistPage({super.key});
+  FindPsychologistPage({super.key});
 
   void showDoctorDetails(BuildContext context, Map<String, String> doctor) {
     showDialog(
