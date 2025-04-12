@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -71,12 +70,12 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: Colors.white, // KEEP WHITE BG
       appBar: AppBar(
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFFB993D6), Color(0xFF8CA6DB)],
+              colors: [Color(0xFFA8D5BA), Color(0xFF1B5E3A)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -93,7 +92,6 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
         centerTitle: true,
         elevation: 0,
-
         actions: [
           IconButton(
             icon: const Icon(Icons.notifications, color: Colors.white),
@@ -103,13 +101,15 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       drawer: Drawer(
         child: Container(
-          color: Colors.white, // Darker color for a sleek look
+          color: Colors.white,
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
               const UserAccountsDrawerHeader(
                 decoration: BoxDecoration(
-                  color: Color(0xFF8CA6DB),
+                  gradient: LinearGradient(
+                    colors: [Color(0xFFA8D5BA), Color(0xFF4B9B6E)],
+                  ),
                 ),
                 accountName: Text(
                   'User Name',
@@ -125,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   child: Icon(
                     Icons.person,
                     size: 40,
-                    color: Color(0xFF6B6EAB),
+                    color: Color(0xFF4B9B6E),
                   ),
                 ),
               ),
@@ -158,7 +158,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           style: TextStyle(
                             fontSize: 24,
                             fontWeight: FontWeight.bold,
-                            color: Colors.purple,
+                            color: Color(0xFF1B5E3A),
                           ),
                         ),
                         SizedBox(height: 8),
@@ -170,15 +170,15 @@ class _HomeScreenState extends State<HomeScreen> {
                           ),
                         ),
                         SizedBox(height: 20),
-                        const Text(
+                        Text(
                           'How do you feel today?',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
-                            color: Color(0xFF3A3B42),
+                            color: Color(0xFF4B9B6E),
                           ),
                         ),
-                        const SizedBox(height: 8),
+                        SizedBox(height: 8),
                       ],
                     ),
                   ),
@@ -188,7 +188,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       children: moods.map((mood) {
                         final isSelected = _selectedMood == mood['label'];
                         return Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20.0), // gap between moods
+                          padding: const EdgeInsets.symmetric(horizontal: 20.0),
                           child: GestureDetector(
                             onTap: () => _saveMood(mood['label']),
                             child: Column(
@@ -199,14 +199,16 @@ class _HomeScreenState extends State<HomeScreen> {
                                     shape: BoxShape.circle,
                                     boxShadow: [
                                       BoxShadow(
-                                        color: isSelected ? Colors.purpleAccent.withOpacity(0.4) : Colors.black26,
+                                        color: isSelected
+                                            ? const Color(0xFF6BBF8A).withOpacity(0.4)
+                                            : Colors.black26,
                                         blurRadius: isSelected ? 12 : 6,
                                         spreadRadius: 2,
                                       ),
                                     ],
                                     gradient: RadialGradient(
                                       colors: isSelected
-                                          ? [Colors.purple.shade200, Colors.purple.shade400]
+                                          ? [Color(0xFFA8D5BA), Color(0xFF4B9B6E)]
                                           : [Colors.grey.shade300, Colors.grey.shade400],
                                     ),
                                   ),
@@ -215,7 +217,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                     backgroundColor: Colors.transparent,
                                     child: Icon(
                                       mood['icon'],
-                                      color: isSelected ? Colors.white : Colors.purple,
+                                      color: isSelected ? Colors.white : Color(0xFF1B5E3A),
                                       size: 45,
                                     ),
                                   ),
@@ -224,7 +226,9 @@ class _HomeScreenState extends State<HomeScreen> {
                                 Text(
                                   mood['label'],
                                   style: TextStyle(
-                                    color: isSelected ? Colors.purple : Colors.grey.shade800,
+                                    color: isSelected
+                                        ? Color(0xFF1B5E3A)
+                                        : Colors.grey.shade800,
                                     fontWeight: FontWeight.w600,
                                   ),
                                 ),
@@ -235,7 +239,6 @@ class _HomeScreenState extends State<HomeScreen> {
                       }).toList(),
                     ),
                   ),
-
                   const SizedBox(height: 30),
                   _buildSectionCard(
                     icon: Icons.spa,
@@ -261,7 +264,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     subtitle: 'See and update your details',
                     onTap: () => Navigator.push(
                       context,
-                      MaterialPageRoute(builder: (_) => const ViewProfilePage()),
+                      MaterialPageRoute(builder: (_) =>  ViewProfilePage()),
                     ),
                   ),
                   _buildSectionCard(
@@ -295,21 +298,20 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Material(
                 elevation: 8,
                 borderRadius: BorderRadius.circular(20),
-                color: Color(0xFF8CA6DB).withOpacity(0.7),
-
+                color: const Color(0xFF6BBF8A).withOpacity(0.7),
                 child: ListTile(
                   contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  leading: const Icon(Icons.chat_bubble_outline, color: Colors.deepPurple),
+                  leading: const Icon(Icons.chat_bubble_outline, color: Color(0xFF1B5E3A)),
                   title: const Text(
                     'Continue conversation',
                     style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
                   ),
                   subtitle: const Text(
                     'Tap to continue your last session.',
-                    style: TextStyle(fontWeight: FontWeight.bold , color: Colors.black54),
+                    style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black54),
                   ),
                   trailing: IconButton(
-                    icon: const Icon(Icons.arrow_forward_ios, color: Colors.deepPurple),
+                    icon: const Icon(Icons.arrow_forward_ios, color: Color(0xFF1B5E3A)),
                     onPressed: () {
                       Navigator.push(
                         context,
@@ -325,7 +327,7 @@ class _HomeScreenState extends State<HomeScreen> {
       bottomNavigationBar: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF8E2DE2), Color(0xFF4A00E0)],
+            colors: [Color(0xFF6BBF8A), Color(0xFF1B5E3A)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -350,30 +352,27 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
+
   Widget _buildDrawerItem(IconData icon, String title, BuildContext context) {
     return ListTile(
-      leading: Icon(icon, color: Colors.deepPurple),
-      title: Text(
+      leading: Icon(icon, color: const Color(0xFF1B5E3A)),
+      title:  Text(
         title,
-        style: const TextStyle(color: Colors.black, fontSize: 16),
+        style: TextStyle(color: Colors.black, fontSize: 16),
       ),
       onTap: () {
         if (title == 'View Profile') {
           Navigator.push(
             context,
-            MaterialPageRoute(
-                builder: (context) =>
-                    ViewProfilePage()), // Navigate to ViewProfilePage
+            MaterialPageRoute(builder: (context) => ViewProfilePage()),
           );
         } else if (title == 'View Report') {
           Navigator.push(
             context,
-            MaterialPageRoute(
-                builder: (context) =>
-                    ReportScreen()), // Navigate to ReportScreen
+            MaterialPageRoute(builder: (context) => ReportScreen()),
           );
         } else {
-          Navigator.pop(context); // Close drawer when tapped
+          Navigator.pop(context);
         }
       },
     );
@@ -393,8 +392,8 @@ class _HomeScreenState extends State<HomeScreen> {
         contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         leading: CircleAvatar(
           radius: 24,
-          backgroundColor: Colors.purple.shade100,
-          child: Icon(icon, color: Colors.purple),
+          backgroundColor: const Color(0xFFA8D5BA),
+          child: Icon(icon, color: Color(0xFF1B5E3A)),
         ),
         title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold)),
         subtitle: Text(subtitle),
@@ -404,4 +403,3 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-

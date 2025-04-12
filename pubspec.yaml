@@ -38,6 +38,7 @@ flutter:
     - assets/images/pattern.jpg
     - assets/images/bloom.jpg
     - assets/images/bird.jpg
+    - assets/images/flower2.jpg
   fonts:
     - family: Sora
       fonts:

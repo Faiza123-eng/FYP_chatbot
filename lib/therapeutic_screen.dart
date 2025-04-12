@@ -165,7 +165,6 @@
 
 
 import 'dart:ui';
-
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -244,13 +243,15 @@ class TherapeuticScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    const mainGreen = Color(0xFF43A047);      // Strong green for icons, buttons
+    const softGreen = Color(0xFFA6C2A5);      // Soft green for backgrounds
+
     return Scaffold(
       body: Stack(
         children: [
-          // Background image
           Positioned.fill(
             child: Image.asset(
-              'assets/images/bloom.jpg',
+              'assets/images/flower2.jpg',
               fit: BoxFit.cover,
             ),
           ),
@@ -262,92 +263,122 @@ class TherapeuticScreen extends StatelessWidget {
                   expandedHeight: 240,
                   pinned: true,
                   backgroundColor: Colors.transparent,
+                  leading: Padding(
+                    padding: const EdgeInsets.only(left: 8, top: 12),
+                    child: IconButton(
+                      icon: const Icon(Icons.arrow_back, color: Colors.black),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                  ),
                   flexibleSpace: LayoutBuilder(
                     builder: (context, constraints) {
                       final isCollapsed =
                           constraints.biggest.height <= kToolbarHeight + 50;
-                      return FlexibleSpaceBar(
-                        title: isCollapsed
-                            ? const Text(
-                          'Therapeutic',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold),
-                        )
-                            : null,
-                        background: Container(
-                          padding: const EdgeInsets.all(24),
-                          decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.4),
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisAlignment: MainAxisAlignment.end,
-                            children: const [
-                              Text(
-                                '10 EXERCISES',
-                                style: TextStyle(
-                                    fontSize: 14,
-                                    color: Colors.white70,
-                                    letterSpacing: 1.2),
+                      return Stack(
+                        fit: StackFit.expand,
+                        children: [
+                          if (isCollapsed)
+                            ClipRect(
+                              child: BackdropFilter(
+                                filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                                child: Container(
+                                  color: Colors.white.withOpacity(0.85),
+                                ),
                               ),
-                              SizedBox(height: 8),
-                              Text(
-                                'Therapeutic Exercises',
-                                style: TextStyle(
-                                    fontSize: 24,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.bold),
+                            ),
+                          FlexibleSpaceBar(
+                            titlePadding: isCollapsed
+                                ? const EdgeInsets.only(left: 56, bottom: 16)
+                                : const EdgeInsets.all(0),
+                            title: isCollapsed
+                                ? const Text(
+                              'Therapeutic',
+                              style: TextStyle(
+                                color: mainGreen,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 20,
                               ),
-                            ],
+                            )
+                                : null,
+                            background: Container(
+                              padding: const EdgeInsets.all(24),
+                              decoration: BoxDecoration(
+                                color: softGreen.withOpacity(0.5),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                mainAxisAlignment: MainAxisAlignment.end,
+                                children: const [
+                                  Text(
+                                    '10 EXERCISES',
+                                    style: TextStyle(
+                                        fontSize: 14,
+                                        color: Colors.white70,
+                                        letterSpacing: 1.2),
+                                  ),
+                                  SizedBox(height: 8),
+                                  Text(
+                                    'Therapeutic Exercises',
+                                    style: TextStyle(
+                                        fontSize: 24,
+                                        color: Colors.white,
+                                        fontWeight: FontWeight.bold),
+                                  ),
+                                ],
+                              ),
+                            ),
                           ),
-                        ),
+                        ],
                       );
                     },
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: Container(
-                    decoration: BoxDecoration(
-                      color: Colors.black.withOpacity(0.3),
-                      backgroundBlendMode: BlendMode.darken,
-                    ),
-                    child: ListView.builder(
-                      padding: const EdgeInsets.all(16),
-                      shrinkWrap: true,
-                      physics: const NeverScrollableScrollPhysics(),
-                      itemCount: exercises.length,
-                      itemBuilder: (context, index) {
+                SliverToBoxAdapter(child: SizedBox(height: 16)),
+                SliverPadding(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  sliver: SliverList(
+                    delegate: SliverChildBuilderDelegate(
+                          (context, index) {
                         final exercise = exercises[index];
                         return Container(
                           margin: const EdgeInsets.only(bottom: 16),
                           decoration: BoxDecoration(
-                            color: Colors.black.withOpacity(0.6),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(16),
+                            boxShadow: [
+                              BoxShadow(
+                                color: softGreen.withOpacity(0.2),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
                           ),
                           child: ListTile(
                             onTap: () => _launchURL(exercise['url']!),
                             contentPadding: const EdgeInsets.all(16),
                             leading: CircleAvatar(
                               radius: 26,
-                              backgroundColor: Colors.purple.shade400,
-                              child: const Icon(Icons.play_arrow, color: Colors.white),
+                              backgroundColor: mainGreen,
+                              child: const Icon(Icons.play_arrow,
+                                  color: Colors.white),
                             ),
                             title: Text(
                               exercise['title']!,
                               style: const TextStyle(
-                                color: Colors.white,
+                                color: Colors.black87,
                                 fontWeight: FontWeight.bold,
                               ),
                             ),
                             subtitle: Text(
                               '${exercise['type']} • ${exercise['duration']}',
-                              style: const TextStyle(color: Colors.white70),
+                              style: const TextStyle(color: Colors.black54),
                             ),
-                            trailing: const Icon(Icons.arrow_forward_ios, color: Colors.white60),
+                            trailing: const Icon(Icons.arrow_forward_ios,
+                                color: mainGreen),
                           ),
                         );
                       },
+                      childCount: exercises.length,
                     ),
                   ),
                 )
