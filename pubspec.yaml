@@ -20,6 +20,7 @@ dependencies:
   cached_network_image: ^3.3.0
   shared_preferences: ^2.0.0
   url_launcher: ^6.2.5
+  lottie: ^2.6.0
 
 dev_dependencies:
   flutter_test:
@@ -39,6 +40,8 @@ flutter:
     - assets/images/bloom.jpg
     - assets/images/bird.jpg
     - assets/images/flower2.jpg
+    - assets/animation.json
+    - assets/logo3.png
   fonts:
     - family: Sora
       fonts:

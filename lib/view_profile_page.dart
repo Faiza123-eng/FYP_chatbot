@@ -8,19 +8,10 @@ class ViewProfilePage extends StatefulWidget {
 }
 
 class _ProfileScreenState extends State<ViewProfilePage> {
-  int _selectedIndex = 4; // Assuming profile tab is last
-
-  void _onItemTapped(int index) {
-    setState(() => _selectedIndex = index);
-
-    // Navigation logic here (replace with actual route navigation)
-    // if (index == 0) Navigator.push(...);
-  }
+  static const Color greenColor = Color(0xFF4CAF50);
 
   @override
   Widget build(BuildContext context) {
-    const greenColor = Color(0xFF4CAF50);
-
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
@@ -29,7 +20,7 @@ class _ProfileScreenState extends State<ViewProfilePage> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back, color: Colors.black),
-          onPressed: () {},
+          onPressed: () => Navigator.pop(context),
         ),
         actions: const [
           Padding(
@@ -75,9 +66,9 @@ class _ProfileScreenState extends State<ViewProfilePage> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [
-                      _infoBox('180cm', 'Height', greenColor),
-                      _infoBox('65kg', 'Weight', greenColor),
-                      _infoBox('22y', 'Age', greenColor),
+                      _infoBox('180cm', 'Height'),
+                      _infoBox('65kg', 'Weight'),
+                      _infoBox('22y', 'Age'),
                     ],
                   )
                 ],
@@ -91,8 +82,7 @@ class _ProfileScreenState extends State<ViewProfilePage> {
               _listTile(Icons.lock_outline, 'Privacy'),
               _listTile(Icons.history, 'Activity History'),
               _listTile(Icons.logout, 'Logout'),
-            ], greenColor),
-
+            ]),
             const SizedBox(height: 16),
 
             // Notification
@@ -103,8 +93,7 @@ class _ProfileScreenState extends State<ViewProfilePage> {
                 title: const Text('App Notifications'),
                 activeColor: greenColor,
               )
-            ], greenColor),
-
+            ]),
             const SizedBox(height: 16),
 
             // Others
@@ -112,41 +101,18 @@ class _ProfileScreenState extends State<ViewProfilePage> {
               _listTile(Icons.support_agent, 'Contact Us'),
               _listTile(Icons.description_outlined, 'Privacy Policy'),
               _listTile(Icons.info_outline, 'About App'),
-            ], greenColor),
+            ]),
           ],
         ),
-      ),
-
-      // Custom Bottom Navigation Bar
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        backgroundColor: Colors.white,
-        selectedItemColor: greenColor,
-        unselectedItemColor: Colors.grey,
-        type: BottomNavigationBarType.fixed,
-        items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: ''),
-          BottomNavigationBarItem(icon: Icon(Icons.favorite), label: ''),
-          BottomNavigationBarItem(
-              icon: CircleAvatar(
-                radius: 24,
-                backgroundColor: greenColor,
-                child: Icon(Icons.search, color: Colors.white),
-              ),
-              label: ''),
-          BottomNavigationBarItem(icon: Icon(Icons.chat), label: ''),
-          BottomNavigationBarItem(icon: Icon(Icons.person), label: ''),
-        ],
       ),
     );
   }
 
-  Widget _infoBox(String value, String label, Color color) {
+  Widget _infoBox(String value, String label) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
       decoration: BoxDecoration(
-        border: Border.all(color: color.withOpacity(0.5)),
+        border: Border.all(color: greenColor.withOpacity(0.5)),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
@@ -159,11 +125,11 @@ class _ProfileScreenState extends State<ViewProfilePage> {
     );
   }
 
-  Widget _sectionCard(String title, List<Widget> children, Color color) {
+  Widget _sectionCard(String title, List<Widget> children) {
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
       decoration: BoxDecoration(
-        border: Border.all(color: color.withOpacity(0.2)),
+        border: Border.all(color: greenColor.withOpacity(0.2)),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
