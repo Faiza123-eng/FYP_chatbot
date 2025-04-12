@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:heartheard/HomePage.dart';
+import 'package:heartheard/HomeScreen.dart';
 import 'package:heartheard/analytics_screen.dart';
 
 class ReportScreen extends StatelessWidget {
@@ -173,7 +173,7 @@ class ReportScreen extends StatelessWidget {
           if (index == 0) {
             Navigator.pushAndRemoveUntil(
               context,
-              MaterialPageRoute(builder: (context) => HomePage()),
+              MaterialPageRoute(builder: (context) => HomeScreen()),
               (route) => false,
             );
           } else if (index == 1) {

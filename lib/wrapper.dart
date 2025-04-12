@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'HomePage.dart';
+import 'HomeScreen.dart';
 import 'LandingPage.dart';
 
 class Wrapper extends StatefulWidget {
@@ -18,7 +18,7 @@ class _WrapperState extends State<Wrapper> {
           stream: FirebaseAuth.instance.authStateChanges(),
           builder: (context, snapshot) {
             if (snapshot.hasData) {
-              return const HomePage();
+              return const HomeScreen();
             } else {
               return const LandingPage();
             }

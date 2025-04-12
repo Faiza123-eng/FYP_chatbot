@@ -1,7 +1,7 @@
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'wrapper.dart';
-import 'HomePage.dart';
+import 'HomeScreen.dart';
 
 const firebaseOptions = FirebaseOptions(
   apiKey: "AIzaSyD_NhvHwU8VWUDnjeEiJ3TO41m1DEkjcNY",
@@ -32,7 +32,7 @@ class HeartHeardApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       home: const Wrapper(),  // Set Wrapper as the initial screen
       routes: {
-        '/home': (context) => const HomePage(),  // Define the '/home' route here
+        '/home': (context) => const HomeScreen(),  // Define the '/home' route here
       },
     );
   }
