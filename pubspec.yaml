@@ -37,12 +37,14 @@ flutter:
     - assets/images/male_avatar.jpg
     - assets/images/female_avatar.jpg
     - assets/images/pattern.jpg
-    - assets/images/bloom.jpg
-    - assets/images/bird.jpg
+#    - assets/images/bloom.jpg
+#    - assets/images/bird.jpg
     - assets/images/flower2.jpg
     - assets/animation.json
     - assets/logo3.png
     - assets/logo4.png
+    - assets/images/doctor1.jpg
+    - assets/images/doctor2.jpg
   fonts:
     - family: Sora
       fonts:

@@ -2,178 +2,186 @@ import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 
 class AnalyticsScreen extends StatelessWidget {
+  const AnalyticsScreen({Key? key}) : super(key: key);
+
+  static const Color deepGreen = Color(0xFF1B5E3A);
+  static const Color accentPurple = Color(0xFF8E44AD); // Example accent, update if needed
+
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(8.0),
-      child: SingleChildScrollView(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Container(
-              padding: EdgeInsets.all(16),
-              decoration: BoxDecoration(
-                color: Color(0xFFE0F7FA), // Light teal background for container
-                borderRadius: BorderRadius.circular(24),
+    return Scaffold(
+      backgroundColor: Colors.white,
+      body: CustomScrollView(
+        slivers: [
+          SliverAppBar(
+            pinned: true,
+            expandedHeight: 150.0,
+            flexibleSpace: FlexibleSpaceBar(
+              title: const Text('Analytics', style: TextStyle(color: Colors.white)),
+              background: Container(
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF1B5E3A), Color(0xFF4CAF50)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
+                ),
               ),
+            ),
+            backgroundColor: const Color(0xFF1B5E3A),
+          ),
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
               child: Column(
-                crossAxisAlignment: CrossAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    "My Activity",
+                  // ✅ REPLACED SECTION BELOW
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      const Text(
+                        "Weekly Mental State",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: deepGreen,
+                        ),
+                      ),
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                        decoration: BoxDecoration(
+                          color: accentPurple.withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text(
+                          "Weekly",
+                          style: TextStyle(color: accentPurple),
+                        ),
+                      )
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    height: 250,
+                    padding: const EdgeInsets.all(12),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                      boxShadow: const [
+                        BoxShadow(
+                          color: Colors.black12,
+                          blurRadius: 10,
+                          offset: Offset(0, 4),
+                        ),
+                      ],
+                    ),
+                    child: const WeeklyMoodChart(),
+                  ),
+                  const SizedBox(height: 30),
+                  const Text(
+                    'Progress Summary',
                     style: TextStyle(
-                      fontSize: 27,
-                      fontWeight: FontWeight.w900,
-                      color: Color(0xFF0A3D62), // Dark Navy Blue for header
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: deepGreen,
                     ),
                   ),
-                  SizedBox(height: 10),
-                  ToggleButtons(
-                    borderRadius: BorderRadius.circular(30),
-                    isSelected: [true, false, false],
-                    onPressed: (index) {},
-                    children: [
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Text("Day"),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Text("Week"),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Text("Month"),
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: 20),
-
-                  // Custom Circle Progress Indicator with steps text inside
-                  Stack(
-                    alignment: Alignment.center,
-                    children: [
-                      // Circular Progress Indicator
-                      SizedBox(
-                        width: 200,
-                        height: 200,
-                        child: CircularProgressIndicator(
-                          value: 8567 / 10000, // Progress value
-                          backgroundColor: Color(
-                              0xFFB2EBF2), // Light teal background for circle
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                              Color(0xFF0A3D62)), // Dark Navy Blue progress
-                          strokeWidth: 12,
-                        ),
-                      ),
-                      // Steps text inside the circle
-                      Column(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        crossAxisAlignment: CrossAxisAlignment.center,
-                        children: [
-                          Text(
-                            "Today Steps",
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF38ADA9), // Teal for label text
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          Text(
-                            "8567",
-                            style: TextStyle(
-                              fontSize: 40,
-                              fontWeight: FontWeight.w900,
-                              color: Color(
-                                  0xFF0A3D62), // Dark Navy Blue for step count
-                            ),
-                          ),
-                          SizedBox(height: 10),
-                          Text(
-                            "10000 Steps",
-                            style: TextStyle(
-                              fontSize: 12,
-                              color: Color(0xFF38ADA9), // Teal for goal text
-                            ),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-
-                  SizedBox(height: 20),
-                  AspectRatio(
-                    aspectRatio: 1.5,
-                    child: BarChart(
-                      BarChartData(
-                        gridData: FlGridData(show: false), // Disable grid lines
-                        borderData:
-                            FlBorderData(show: false), // Remove chart borders
-                        titlesData: FlTitlesData(
-                          leftTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                                showTitles: false), // No numbers on the left
-                          ),
-                          rightTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                                showTitles: false), // No numbers on the right
-                          ),
-                          topTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                                showTitles: false), // No numbers on the top
-                          ),
-                          bottomTitles: AxisTitles(
-                            sideTitles: SideTitles(
-                              showTitles: true,
-                              getTitlesWidget: (value, meta) {
-                                const days = [
-                                  "12",
-                                  "13",
-                                  "14",
-                                  "15",
-                                  "16",
-                                  "17",
-                                  "18",
-                                  "19"
-                                ];
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 8.0),
-                                  child: Text(
-                                    days[value.toInt() % days.length],
-                                    style: TextStyle(
-                                      fontSize: 12,
-                                      color:
-                                          Color(0xFF0A3D62), // Dark Navy Blue
-                                    ),
-                                  ),
-                                );
-                              },
-                            ),
-                          ),
-                        ),
-                        barGroups: List.generate(
-                          8,
-                          (i) => BarChartGroupData(
-                            x: i,
-                            barRods: [
-                              BarChartRodData(
-                                toY: [4, 7, 6, 3, 6, 8, 7, 6][i].toDouble(),
-                                color: Color(
-                                    0xFF0A3D62), // Dark Navy Blue for bars
-                                width: 20,
-                              ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Your mental health has improved by 10% compared to last week.',
+                    style: TextStyle(color: Colors.grey[700], fontSize: 16),
                   ),
                 ],
               ),
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class WeeklyMoodChart extends StatelessWidget {
+  const WeeklyMoodChart({Key? key}) : super(key: key);
+
+  @override
+  Widget build(BuildContext context) {
+    return LineChart(
+      LineChartData(
+        maxX: 6, // For 7 days
+        minX: 0,
+        backgroundColor: Colors.transparent,
+        gridData: FlGridData(
+          show: true,
+          drawVerticalLine: true,
+          horizontalInterval: 1,
+          verticalInterval: 1,
+          getDrawingHorizontalLine: (value) => FlLine(
+            color: Colors.grey.shade300,
+            strokeWidth: 1,
+          ),
+          getDrawingVerticalLine: (value) => FlLine(
+            color: Colors.grey.shade300,
+            strokeWidth: 1,
+          ),
         ),
+        titlesData: FlTitlesData(
+          show: true,
+          leftTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              interval: 1,
+              reservedSize: 32,
+              getTitlesWidget: (value, meta) => Text('${value.toInt()}'),
+            ),
+          ),
+          bottomTitles: AxisTitles(
+            sideTitles: SideTitles(
+              showTitles: true,
+              interval: 1,
+              getTitlesWidget: (value, meta) {
+                const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+                int index = value.toInt();
+                if (index >= 0 && index < days.length) {
+                  return Padding(
+                    padding: const EdgeInsets.only(top: 8.0),
+                    child: Text(days[index], style: TextStyle(fontSize: 12)),
+                  );
+                } else {
+                  return const SizedBox.shrink();
+                }
+              },
+            ),
+          ),
+          topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
+        ),
+        borderData: FlBorderData(
+          show: true,
+          border: const Border(
+            left: BorderSide(color: Colors.black12),
+            bottom: BorderSide(color: Colors.black12),
+          ),
+        ),
+        lineBarsData: [
+          LineChartBarData(
+            isCurved: true,
+            color: const Color(0xFF1B5E3A),
+            barWidth: 4,
+            dotData: FlDotData(show: true),
+            belowBarData: BarAreaData(show: false),
+            spots: const [
+              FlSpot(0, 3),
+              FlSpot(1, 4),
+              FlSpot(2, 3.5),
+              FlSpot(3, 5),
+              FlSpot(4, 4.2),
+              FlSpot(5, 4.5),
+              FlSpot(6, 5),
+            ],
+          ),
+        ],
       ),
     );
   }

@@ -1,8 +1,4 @@
-
-
-
 import 'package:flutter/material.dart';
-
 
 class AvatarPage extends StatefulWidget {
   const AvatarPage({super.key});
@@ -13,8 +9,11 @@ class AvatarPage extends StatefulWidget {
 
 class AvatarPageState extends State<AvatarPage> {
   bool is3DMode = false;
-  String selectedAvatar = 'default'; // Placeholder for selected avatar type
-  List<String> chatMessages = []; // Stores chat messages
+  String selectedAvatar = 'default';
+  List<String> chatMessages = [];
+
+  final Color green = const Color(0xFF1B5E3A);
+  final Color blue = const Color(0xFF4A90E2);
 
   void selectAvatar(String avatar) {
     setState(() {
@@ -24,177 +23,148 @@ class AvatarPageState extends State<AvatarPage> {
 
   void addChatMessage(String message) {
     setState(() {
-      chatMessages.add(message);
+      chatMessages.insert(0, message); // latest on top
     });
   }
+
+  LinearGradient get gradient => LinearGradient(
+    colors: [green, blue],
+    begin: Alignment.centerLeft,
+    end: Alignment.centerRight,
+  );
+
+  BoxDecoration get gradientButton => BoxDecoration(
+    gradient: gradient,
+    borderRadius: BorderRadius.circular(30),
+  );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body:  Container(
+      body: Container(
         width: double.infinity,
         height: double.infinity,
-        // decoration: const BoxDecoration(
-        //   image: DecorationImage(
-        //     image: AssetImage('assets/images/pattern.jpg'), // Replace with your image file
-        //     fit: BoxFit.none,
-        //     repeat: ImageRepeat.repeat,// Makes the image cover the entire screen
-        //     colorFilter: ColorFilter.mode(
-        //
-        //       Colors.transparent, // Lighten the image
-        //       BlendMode.dst,
-        //     ),
-        //   ),
-        // ),
         decoration: BoxDecoration(
           image: DecorationImage(
             image: const AssetImage('assets/images/pattern.jpg'),
             fit: BoxFit.cover,
             repeat: ImageRepeat.repeat,
             colorFilter: ColorFilter.mode(
-              Colors.white.withOpacity(0.7), // Adjust opacity as needed
+              Colors.white.withOpacity(0.7),
               BlendMode.modulate,
             ),
           ),
         ),
-
-
         child: Padding(
           padding: const EdgeInsets.all(16.0),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              // Custom back button and page title
-
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back, color: Color(0xFF6B6EAB)),
-                    onPressed: () {
-                      Navigator.pop(context);
-                    },
-                  ),
-                  const SizedBox(width: 100),
-                  // const Expanded(
-                  //   child: Text(
-                  //     "Your virtual companion is ready to chat!",
-                  //     textAlign: TextAlign.center,
-                  //     style: TextStyle(
-                  //       fontFamily: 'Sora',
-                  //       fontSize: 20,
-                  //       fontWeight: FontWeight.w600,
-                  //       color: Color(0xFF1E3A5F),
-                  //     ),
-                  //   ),
-                  // ),
-                  const SizedBox(width: 8), // Spacing for alignment
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      const SizedBox(height: 15),
-                      ElevatedButton(
-                        onPressed: () {
-                          _showAvatarSelectionDialog();
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6B6EAB),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                        ),
-                        child: const Text(
-                          "Choose Avatar",
-                          style: TextStyle(
-                            fontFamily: 'Sora',
-                            color: Color(0xFFF0F4F8),
-                            fontWeight: FontWeight.bold,
+          child: SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Top Row
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.arrow_back, color: green),
+                      onPressed: () => Navigator.pop(context),
+                    ),
+                    const SizedBox(width: 100),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        const SizedBox(height: 15),
+                        Container(
+                          decoration: gradientButton,
+                          child: ElevatedButton(
+                            onPressed: _showAvatarSelectionDialog,
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                            child: const Text(
+                              "Choose Avatar",
+                              style: TextStyle(
+                                fontFamily: 'Sora',
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 0), // Add spacing between buttons
-                      Row(
-                        children: [
-                          const Text("3D Mode", style: TextStyle(fontFamily: 'Sora',fontSize: 12, fontWeight: FontWeight.bold)),
-                          Switch(
-                            value: is3DMode,
-                            onChanged: (value) {
-                              setState(() {
-                                is3DMode = value;
-                              });
-                            },
-                            activeColor: const Color(0xFF6B6EAB),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              // Center avatar display
-              Container(
-                width: 200,
-                height: 200,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF0F4F8),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12.withOpacity(0.2),
-                      blurRadius: 10,
-                      spreadRadius: 2,
+                        Row(
+                          children: [
+                            const Text("3D Mode", style: TextStyle(fontFamily: 'Sora', fontSize: 12, fontWeight: FontWeight.bold)),
+                            Switch(
+                              value: is3DMode,
+                              onChanged: (value) => setState(() => is3DMode = value),
+                              activeColor: green,
+                              activeTrackColor: blue.withOpacity(0.6),
+                            ),
+                          ],
+                        ),
+                      ],
                     ),
                   ],
-                  image: !is3DMode && (selectedAvatar == 'male' || selectedAvatar == 'female')
-                      ? DecorationImage(
-                    image: AssetImage(
-                      selectedAvatar == 'male'
-                          ? 'assets/images/male_avatar.jpg'
-                          : 'assets/images/female_avatar.jpg',
-                    ),
-                    fit: BoxFit.contain,
-                  )
+                ),
+
+                const SizedBox(height: 20),
+
+                // Avatar Circle
+                Container(
+                  width: 200,
+                  height: 200,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFF0F4F8),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black12.withOpacity(0.2),
+                        blurRadius: 10,
+                        spreadRadius: 2,
+                      ),
+                    ],
+                    image: !is3DMode && (selectedAvatar == 'male' || selectedAvatar == 'female')
+                        ? DecorationImage(
+                      image: AssetImage(
+                        selectedAvatar == 'male'
+                            ? 'assets/images/male_avatar.jpg'
+                            : 'assets/images/female_avatar.jpg',
+                      ),
+                      fit: BoxFit.contain,
+                    )
+                        : null,
+                  ),
+                  child: is3DMode
+                      ? Icon(Icons.threed_rotation, size: 80, color: green)
+                      : (selectedAvatar != 'male' && selectedAvatar != 'female')
+                      ? Icon(Icons.person, size: 80, color: blue)
                       : null,
                 ),
-                child: is3DMode
-                    ? const Icon(
-                  Icons.threed_rotation,
-                  size: 80,
-                  color: Color(0xFF6B6EAB),
-                )
-                    : (selectedAvatar != 'male' && selectedAvatar != 'female')
-                    ? const Icon(
-                  Icons.person,
-                  size: 80,
-                  color: Color(0xFF6B6EAB),
-                )
-                    : null,
-              ),
 
-              const SizedBox(height: 5),
-
-              const Expanded(
-                child: Text(
-                  "Your virtual companion is ready to chat!",
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontFamily: 'Sora',
-                    fontSize: 22,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFF6B6EAB),
+                const SizedBox(height: 5),
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8.0),
+                  child: Text(
+                    "Your virtual companion is ready to chat!",
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      fontFamily: 'Sora',
+                      fontSize: 22,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1B5E3A),
+                    ),
                   ),
                 ),
-              ),
 
-              // Chat display (scrollable)
-              Flexible(
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 8.0),
+                // Chat List
+                SizedBox(
+                  height: 150,
                   child: ListView.builder(
                     itemCount: chatMessages.length,
                     reverse: true,
@@ -212,102 +182,97 @@ class AvatarPageState extends State<AvatarPage> {
                     },
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 5),
+                const SizedBox(height: 5),
 
-              // Add this above the chat input section
-              Align(
-                alignment: Alignment.topLeft,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    SizedBox(
-                      width: 140,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          // Placeholder for View Doctors functionality
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6B6EAB),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
+                // Buttons
+                Align(
+                  alignment: Alignment.topLeft,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        width: 140,
+                        height: 50,
+                        decoration: gradientButton,
+                        child: ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
                           ),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                          child: const Text(
+                            "View Doctors",
+                            style: TextStyle(
+                              fontFamily: 'Sora',
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
                         ),
-                        child: const Text(
-                          "View Doctors",
-                          style: TextStyle(
-                            fontFamily: 'Sora',
-                            color: Color(0xFFF0F4F8),
-                            fontWeight: FontWeight.bold,
+                      ),
+                      const SizedBox(height: 8),
+                      Container(
+                        width: 120,
+                        height: 50,
+                        decoration: gradientButton,
+                        child: ElevatedButton(
+                          onPressed: () {},
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.transparent,
+                            shadowColor: Colors.transparent,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(30),
+                            ),
+                          ),
+                          child: const Text(
+                            "View Plan",
+                            style: TextStyle(
+                              fontFamily: 'Sora',
+                              color: Colors.white,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 8),
+
+                // Chat Input
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        cursorColor: green,
+                        onSubmitted: addChatMessage,
+                        decoration: InputDecoration(
+                          hintText: "How you feeling?...",
+                          filled: true,
+                          fillColor: const Color(0xFFF0F4F8),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(30),
+                            borderSide: BorderSide(color: green, width: 3),
                           ),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 8), // Add vertical spacing between the buttons
-                    SizedBox(
-                      width: 120,
-                      height: 50,
-                      child: ElevatedButton(
-                        onPressed: () {
-                          // Placeholder for View Plan functionality
-                        },
-                        style: ElevatedButton.styleFrom(
-                          backgroundColor: const Color(0xFF6B6EAB),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                        ),
-                        child: const Text(
-                          "View Plan",
-                          style: TextStyle(
-                            fontFamily: 'Sora',
-                            color: Color(0xFFF0F4F8),
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                      ),
+                    const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(Icons.mic),
+                      onPressed: () {},
+                      color: blue,
                     ),
                   ],
                 ),
-              ),
-
-              const SizedBox(height: 8),
-
-              // Chat input with audio option
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-
-                      cursorColor: const Color(0xFF6B6EAB),
-                      onSubmitted: addChatMessage,
-                      decoration: InputDecoration(
-                        hintText: "How you feeling?...",
-                        filled: true,
-                        fillColor: const Color(0xFFF0F4F8),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(30),
-                          borderSide: const BorderSide(color: Color(0xFF6B6EAB), width: 3),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  IconButton(
-                    icon: const Icon(Icons.mic),
-                    onPressed: () {
-                      // Placeholder for audio-to-text functionality
-                    },
-                    color: const Color(0xFF6B6EAB),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-            ],
+                const SizedBox(height: 20),
+              ],
+            ),
           ),
         ),
       ),
@@ -362,17 +327,3 @@ class AvatarPageState extends State<AvatarPage> {
     );
   }
 }
-
-
-
-
-
-
-
-
-
-
-
-
-
-

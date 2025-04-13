@@ -5,7 +5,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'therapeutic_screen.dart';
 import 'SearchPage.dart';
 import 'report_screen.dart';
-import 'ChatPage.dart';
 import 'FavoritePage.dart';
 import 'avatar_page.dart';
 import 'view_profile_page.dart';
@@ -81,7 +80,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 2:
         return Searchpage();
       case 3:
-        return Chatpage();
+        return AvatarPage();
       case 4:
         return ViewProfilePage();
       default:
@@ -97,7 +96,7 @@ class _HomeScreenState extends State<HomeScreen> {
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFFA8D5BA), Color(0xFF1B5E3A)],
+              colors: [Color(0xFFA6C2A5), Color(0xFF1B5E3A)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
@@ -130,7 +129,7 @@ class _HomeScreenState extends State<HomeScreen> {
               const UserAccountsDrawerHeader(
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFFA8D5BA), Color(0xFF4B9B6E)],
+                    colors: [Color(0xFFA8D5BA), Color(0xFF1D5F3B)],
                   ),
                 ),
                 accountName: Text('User Name', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),

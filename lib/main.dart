@@ -46,6 +46,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:heartheard/Splash_Screen.dart';
 import 'package:heartheard/login.dart';
+import 'package:heartheard/psychologist_list_page.dart';
 import 'HomeScreen.dart';
 
 const firebaseOptions = FirebaseOptions(
@@ -76,12 +77,14 @@ class HeartHeardApp extends StatelessWidget {
         scaffoldBackgroundColor: Colors.white,
         useMaterial3: true,
       ),
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const SplashScreen(),
-        '/login': (context) => LoginPage(),
-        '/home': (context) => const HomeScreen(),
-      },
+      home: HomeScreen(),
+      // initialRoute: '/',
+      // routes: {
+      //   '/': (context) => const SplashScreen(),
+      //   '/login': (context) => LoginPage(),
+      //   '/home': (context) => const HomeScreen(),
+      //
+      // },
     );
   }
 }
