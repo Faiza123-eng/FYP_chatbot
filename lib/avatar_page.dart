@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:heartheard/HomeScreen.dart';
 
 class AvatarPage extends StatefulWidget {
   const AvatarPage({super.key});
@@ -68,8 +69,15 @@ class AvatarPageState extends State<AvatarPage> {
                   children: [
                     IconButton(
                       icon: Icon(Icons.arrow_back, color: green),
-                      onPressed: () => Navigator.pop(context),
+                      onPressed: () {
+                        Navigator.pushAndRemoveUntil(
+                          context,
+                          MaterialPageRoute(builder: (context) => HomeScreen()),
+                              (Route<dynamic> route) => false, // removes all previous routes
+                        );
+                      },
                     ),
+
                     const SizedBox(width: 100),
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,

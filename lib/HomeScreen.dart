@@ -196,7 +196,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             label: '',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.chat), label: ''),
+          BottomNavigationBarItem(icon: Icon(Icons.smart_toy), label: ''),
           BottomNavigationBarItem(icon: Icon(Icons.person), label: ''),
         ],
       ),
