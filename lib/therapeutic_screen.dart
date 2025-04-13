@@ -167,6 +167,8 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'music.dart';
+import 'games.dart';
 
 class TherapeuticScreen extends StatelessWidget {
   const TherapeuticScreen({super.key});
@@ -231,6 +233,18 @@ class TherapeuticScreen extends StatelessWidget {
       'type': 'Night Routine',
       'duration': '6 min',
       'url': 'https://www.youtube.com/watch?v=ZToicYcHIOU'
+    },
+    {
+      'title': 'Soothing Music',
+      'type': 'Audio Therapy',
+      'duration': 'Varies',
+      'navigateTo': 'music'
+    },
+    {
+      'title': 'Relaxing Games',
+      'type': 'Mindful Fun',
+      'duration': 'Varies',
+      'navigateTo': 'games'
     },
   ];
 
@@ -354,7 +368,25 @@ class TherapeuticScreen extends StatelessWidget {
                             ],
                           ),
                           child: ListTile(
-                            onTap: () => _launchURL(exercise['url']!),
+                            // onTap: () => _launchURL(exercise['url']!),
+                            onTap: () {
+                              if (exercise.containsKey('navigateTo')) {
+                                if (exercise['navigateTo'] == 'music') {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => const MusicScreen()),
+                                  );
+                                } else if (exercise['navigateTo'] == 'games') {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(builder: (_) => const GamesScreen()),
+                                  );
+                                }
+                              } else {
+                                _launchURL(exercise['url']!);
+                              }
+                            },
+
                             contentPadding: const EdgeInsets.all(16),
                             leading: CircleAvatar(
                               radius: 26,
