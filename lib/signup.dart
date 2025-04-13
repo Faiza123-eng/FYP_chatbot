@@ -1,19 +1,26 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
-class SignupPage extends StatelessWidget {
+class SignupPage extends StatefulWidget {
+  const SignupPage({super.key});
+
+  @override
+  State<SignupPage> createState() => _SignupPageState();
+}
+
+class _SignupPageState extends State<SignupPage> {
   final TextEditingController nameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
   final TextEditingController birthdateController = TextEditingController();
   final TextEditingController contactNumberController = TextEditingController();
 
-  SignupPage({super.key});
+  bool passwordVisible = false;
 
   void signup(BuildContext context) async {
     try {
       await FirebaseAuth.instance.createUserWithEmailAndPassword(
-        email: emailController.text,
+        email: emailController.text.trim(),
         password: passwordController.text,
       );
       Navigator.pop(context); // Navigate to login or home
@@ -24,145 +31,149 @@ class SignupPage extends StatelessWidget {
     }
   }
 
+  InputDecoration _buildInputDecoration(String hint, {Widget? suffixIcon}) {
+    return InputDecoration(
+      hintText: hint,
+      filled: true,
+      fillColor: Colors.grey[100],
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      suffixIcon: suffixIcon,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(20),
+        borderSide: BorderSide.none,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    Color primaryColor = const Color(0xFF1B5E3A);
+
     return Scaffold(
+      backgroundColor: Colors.white,
       appBar: AppBar(
-        leading: Container(
-          margin: const EdgeInsets.all(8.0), // Add some padding around the icon
-          decoration: const BoxDecoration(
-            color: Colors.white, // White background color for the icon
-            shape: BoxShape.circle, // Make it circular
-          ),
-          child: IconButton(
-            icon: const Icon(Icons.arrow_back, color: Color(0xFF4E5D6A)), // Arrow icon color to match app theme
-            onPressed: () => Navigator.pop(context),
-          ),
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back, color: Colors.black87),
+          onPressed: () => Navigator.pop(context),
         ),
-        backgroundColor: Colors.transparent, // Set AppBar background to transparent
-        elevation: 0, // Remove shadow
+        backgroundColor: Colors.transparent,
+        elevation: 0,
       ),
-      extendBodyBehindAppBar: true, // Makes body extend behind the AppBar
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Colors.white, Colors.white], // Custom background if needed
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
-        child: Center(
-          child: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(12.0), // Reduced padding
-              child: Column(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              // Logo
+              Image.asset(
+                'assets/logo4.png',
+                height: 80,
+              ),
+              const SizedBox(height: 10),
+
+              const Text(
+                "Create an Account",
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.black,
+                ),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                "Define Your Health",
+                style: TextStyle(fontSize: 14, color: Colors.grey),
+              ),
+              const SizedBox(height: 28),
+
+              // Name
+              TextField(
+                controller: nameController,
+                decoration: _buildInputDecoration("Name"),
+              ),
+              const SizedBox(height: 16),
+
+              // Email
+              TextField(
+                controller: emailController,
+                keyboardType: TextInputType.emailAddress,
+                decoration: _buildInputDecoration("Email"),
+              ),
+              const SizedBox(height: 16),
+
+              // Password
+              TextField(
+                controller: passwordController,
+                obscureText: !passwordVisible,
+                decoration: _buildInputDecoration(
+                  "Password",
+                  suffixIcon: IconButton(
+                    icon: Icon(
+                      passwordVisible ? Icons.visibility : Icons.visibility_off,
+                      color: Colors.grey,
+                    ),
+                    onPressed: () {
+                      setState(() {
+                        passwordVisible = !passwordVisible;
+                      });
+                    },
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Birthdate
+              TextField(
+                controller: birthdateController,
+                keyboardType: TextInputType.datetime,
+                decoration: _buildInputDecoration(
+                  "Birthdate (mm/dd/yyyy)",
+                  suffixIcon: const Icon(Icons.calendar_today, size: 20, color: Colors.grey),
+                ),
+              ),
+              const SizedBox(height: 16),
+
+              // Contact Number
+              TextField(
+                controller: contactNumberController,
+                keyboardType: TextInputType.phone,
+                decoration: _buildInputDecoration("Trusted Contact Number"),
+              ),
+              const SizedBox(height: 28),
+
+              // Sign Up button
+              SizedBox(
+                width: 200,
+                child: ElevatedButton(
+                  onPressed: () => signup(context),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: primaryColor,
+                    padding: const EdgeInsets.symmetric(vertical: 14),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                  ),
+                  child: const Text(
+                    "Sign Up",
+                    style: TextStyle(fontSize: 16, color: Colors.white),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+
+              // Already have an account
+              Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Image.asset(
-                    'assets/images/intro_img.png',
-                    height: 80, // Reduced image height
-                    width: 80, // Reduced image width
-                  ),
-                  const SizedBox(height: 8), // Reduced spacing
-                  const Text(
-                    "Welcome to Heart Heart",
-                    style: TextStyle(
-                      fontSize: 18, // Reduced font size
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF4E5D6A),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: nameController,
-                    decoration: InputDecoration(
-                      labelText: 'Name',
-                      labelStyle: const TextStyle(fontSize: 14), // Reduced font size
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8), // Reduced border radius
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: emailController,
-                    decoration: InputDecoration(
-                      labelText: 'Email',
-                      labelStyle: const TextStyle(fontSize: 14), // Reduced font size
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: passwordController,
-                    decoration: InputDecoration(
-                      labelText: 'Password',
-                      labelStyle: const TextStyle(fontSize: 14), // Reduced font size
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    obscureText: true,
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: birthdateController,
-                    decoration: InputDecoration(
-                      labelText: 'Birthdate (mm/dd/yyyy)',
-                      labelStyle: const TextStyle(fontSize: 14), // Reduced font size
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      suffixIcon: const Icon(Icons.calendar_today, size: 18), // Reduced icon size
-                    ),
-                    keyboardType: TextInputType.datetime,
-                  ),
-                  const SizedBox(height: 16),
-                  TextField(
-                    controller: contactNumberController,
-                    decoration: InputDecoration(
-                      labelText: 'Trusted Contact Number',
-                      labelStyle: const TextStyle(fontSize: 14), // Reduced font size
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                    ),
-                    keyboardType: TextInputType.phone,
-                  ),
-                  const SizedBox(height: 24),
-                  ElevatedButton(
-                    onPressed: () => signup(context),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: const Color(0xFF4E5D6A),
-                      padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 12), // Reduced padding
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(24),
-                      ),
-                    ),
-                    child: const Text(
-                      'Sign Up',
-                      style: TextStyle(fontSize: 16, color: Colors.white), // Reduced font size
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.pop(context); // Navigate back to login page
-                    },
-                    child: const Text(
-                      'Already have an account? Login',
-                      style: TextStyle(
-                        fontSize: 14, // Reduced font size
-                        color: Colors.lightBlueAccent,
-                        decoration: TextDecoration.underline,
-                      ),
-                    ),
+                  const Text("Already have an account? "),
+                  TextButton(
+                    onPressed: () => Navigator.pop(context),
+                    child: Text("Login", style: TextStyle(color: primaryColor)),
                   ),
                 ],
               ),
-            ),
+            ],
           ),
         ),
       ),

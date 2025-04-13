@@ -42,6 +42,7 @@ flutter:
     - assets/images/flower2.jpg
     - assets/animation.json
     - assets/logo3.png
+    - assets/logo4.png
   fonts:
     - family: Sora
       fonts:

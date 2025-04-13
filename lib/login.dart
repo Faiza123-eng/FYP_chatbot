@@ -1,113 +1,3 @@
-// import 'package:flutter/material.dart';
-// import 'package:firebase_auth/firebase_auth.dart';
-// import 'signup.dart' ;// Import the signup page
-//
-// class LoginPage extends StatelessWidget {
-//   final TextEditingController emailController = TextEditingController();
-//   final TextEditingController passwordController = TextEditingController();
-//
-//   LoginPage({super.key});
-//
-//   void login(BuildContext context) async {
-//     try {
-//       await FirebaseAuth.instance.signInWithEmailAndPassword(
-//         email: emailController.text,
-//         password: passwordController.text,
-//       );
-//       // Successful login, navigate to the home screen
-//       Navigator.pushReplacementNamed(context, '/home'); // Update this if necessary
-//     } catch (e) {
-//       ScaffoldMessenger.of(context).showSnackBar(
-//         SnackBar(content: Text('Login failed: $e')),
-//       );
-//     }
-//   }
-//
-//   @override
-//   Widget build(BuildContext context) {
-//     return Scaffold(
-//       backgroundColor: Colors.white,
-//       body: Center(
-//         child: Padding(
-//           padding: const EdgeInsets.all(16.0),
-//           child: Column(
-//             mainAxisAlignment: MainAxisAlignment.center,
-//             children: [
-//               Image.asset(
-//                 'assets/images/intro_img.png',
-//                 height: 100,
-//                 width: 100,
-//               ),
-//               const SizedBox(height: 20),
-//               const Text(
-//                 "Welcome to HeartHeard",
-//                 style: TextStyle(
-//                   fontSize: 22,
-//                   fontWeight: FontWeight.bold,
-//                   color: Colors.black,
-//                 ),
-//               ),
-//               const SizedBox(height: 20),
-//               TextField(
-//                 controller: emailController,
-//                 decoration: InputDecoration(
-//                   hintText: 'Email',
-//                   border: OutlineInputBorder(
-//                     borderRadius: BorderRadius.circular(20),
-//                   ),
-//                   filled: true,
-//                   fillColor: Colors.grey[200],
-//                 ),
-//               ),
-//               const SizedBox(height: 15),
-//               TextField(
-//                 controller: passwordController,
-//                 obscureText: true,
-//                 decoration: InputDecoration(
-//                   hintText: 'Password',
-//                   border: OutlineInputBorder(
-//                     borderRadius: BorderRadius.circular(20),
-//                   ),
-//                   filled: true,
-//                   fillColor: Colors.grey[200],
-//                 ),
-//               ),
-//               const SizedBox(height: 30),
-//               ElevatedButton(
-//                 onPressed: () => login(context),
-//                 style: ElevatedButton.styleFrom(
-//                   backgroundColor: Colors.black,
-//                   shape: RoundedRectangleBorder(
-//                     borderRadius: BorderRadius.circular(30),
-//                   ),
-//                 ),
-//                 child: const Text('Login'),
-//               ),
-//               const SizedBox(height: 20),
-//               GestureDetector(
-//                 onTap: () {
-//                   Navigator.push(
-//                     context,
-//                     MaterialPageRoute(builder: (context) => SignupPage()),
-//                   );
-//                 },
-//                 child: const Text(
-//                   'Create an Account',
-//                   style: TextStyle(
-//                     color: Colors.lightBlueAccent,
-//                     decoration: TextDecoration.underline,
-//                   ),
-//                 ),
-//               ),
-//             ],
-//           ),
-//         ),
-//       ),
-//     );
-//   }
-// }
-
-
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'signup.dart'; // Your signup page
@@ -146,35 +36,50 @@ class _LoginPageState extends State<LoginPage> {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 24.0),
+        child: Center(
           child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(horizontal: 24.0),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.center,
               children: [
-                Column(
-                  children: [
-                    Image.asset('assets/logo3.png', height: 300),
-                    const SizedBox(height: 4), // Reduce this further if needed
-                    const Text(
-                      'HEARTHEARD',
-                      style: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.black),
-                    ),
-                    const Text(
-                      'DEFINE YOUR HEALTH',
-                      style: TextStyle(fontSize: 14, color: Colors.grey),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 20), // Slight space before form starts
+                const SizedBox(height: 20),
 
-                // Email Field
+                // Logo
+                ClipRect(
+                  child: Align(
+                    alignment: Alignment.topCenter,
+                    child: Image.asset(
+                      'assets/logo4.png',
+                      height: 100,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                // App name and slogan
+                const Text(
+                  'HEARTHEARD',
+                  style: TextStyle(
+                    fontSize: 22,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.black,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Define Your Health',
+                  style: TextStyle(fontSize: 14, color: Colors.grey),
+                ),
+                const SizedBox(height: 32),
+
+                // Email
                 TextField(
                   controller: emailController,
                   decoration: InputDecoration(
                     hintText: 'Email',
                     filled: true,
                     fillColor: Colors.grey[100],
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,
@@ -183,22 +88,26 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 16),
 
-                // Password Field
+                // Password
                 TextField(
                   controller: passwordController,
                   obscureText: !passwordVisible,
                   decoration: InputDecoration(
                     hintText: 'Password',
+                    filled: true,
+                    fillColor: Colors.grey[100],
+                    contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     suffixIcon: IconButton(
-                      icon: Icon(passwordVisible ? Icons.visibility : Icons.visibility_off),
+                      icon: Icon(
+                        passwordVisible ? Icons.visibility : Icons.visibility_off,
+                        color: Colors.grey,
+                      ),
                       onPressed: () {
                         setState(() {
                           passwordVisible = !passwordVisible;
                         });
                       },
                     ),
-                    filled: true,
-                    fillColor: Colors.grey[100],
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(10),
                       borderSide: BorderSide.none,
@@ -226,30 +135,38 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     TextButton(
                       onPressed: () {
-                        // Add forgot password logic here
+                        // Forgot password logic here
                       },
-                      child: Text("Forgot Password?", style: TextStyle(color: primaryColor)),
+                      child: Text(
+                        "Forgot Password?",
+                        style: TextStyle(color: primaryColor),
+                      ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 16),
 
-                // Sign In Button
+                // Sign In button
                 SizedBox(
-                  width: double.infinity,
+                  width: 200,
                   child: ElevatedButton(
                     onPressed: () => login(context),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: primaryColor,
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                      padding: const EdgeInsets.symmetric(vertical: 14),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(20),
+                      ),
                     ),
-                    child: const Text("Sign In", style: TextStyle(fontSize: 16)),
+                    child: const Text(
+                      "Sign In",
+                      style: TextStyle(fontSize: 16, color: Colors.white),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 16),
+                const SizedBox(height: 20),
 
-                // Sign Up Redirect
+                // Sign Up
                 Row(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -269,7 +186,6 @@ class _LoginPageState extends State<LoginPage> {
             ),
           ),
         ),
-
       ),
     );
   }
