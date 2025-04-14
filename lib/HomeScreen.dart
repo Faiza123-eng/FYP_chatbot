@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:heartheard/login.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'therapeutic_screen.dart';
@@ -313,12 +314,40 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildDrawerItem(IconData icon, String title, BuildContext context) {
     return ListTile(
       leading: Icon(icon, color: const Color(0xFF1B5E3A)),
-      title: Text(title, style: TextStyle(color: Colors.black, fontSize: 16)),
-      onTap: () {
+      title: Text(title, style: const TextStyle(color: Colors.black, fontSize: 16)),
+      onTap: () async {
         if (title == 'View Profile') {
           Navigator.push(context, MaterialPageRoute(builder: (context) => ViewProfilePage()));
         } else if (title == 'View Report') {
           Navigator.push(context, MaterialPageRoute(builder: (context) => ReportScreen()));
+        } else if (title == 'Logout') {
+          // Show confirmation dialog
+          bool? confirmLogout = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: const Text('Confirm Logout'),
+              content: const Text('Are you sure you want to log out?'),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: const Text('Cancel'),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(true),
+                  child: const Text('Logout'),
+                ),
+              ],
+            ),
+          );
+
+          if (confirmLogout ?? false) {
+            // Clear session from SharedPreferences (if used)
+            final prefs = await SharedPreferences.getInstance();
+            await prefs.clear();
+
+            // Navigate to login screen (replace with your actual login screen)
+            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => LoginPage()));
+          }
         } else {
           Navigator.pop(context);
         }

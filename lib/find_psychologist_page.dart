@@ -155,7 +155,7 @@ class _FindPsychologistPageState extends State<FindPsychologistPage> {
           width: 160,
           child: Column(
             children: [
-              const CircleAvatar(radius: 30, backgroundImage: AssetImage('assets/images/doctor.png')),
+              const CircleAvatar(radius: 30, backgroundImage: AssetImage('assets/images/doctor1.jpg')),
               const SizedBox(height: 8),
               Text(psych['name'],
                   style: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
@@ -293,7 +293,7 @@ class _FindPsychologistPageState extends State<FindPsychologistPage> {
                               children: [
                                 const CircleAvatar(
                                   radius: 30,
-                                  backgroundImage: AssetImage('assets/images/doctor.png'),
+                                  backgroundImage: AssetImage('assets/images/doctor2.jpg'),
                                 ),
                                 const SizedBox(width: 10),
                                 Expanded(
