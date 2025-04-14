@@ -48,7 +48,6 @@ import 'package:heartheard/Splash_Screen.dart';
 import 'package:heartheard/login.dart';
 import 'package:heartheard/psychologist_list_page.dart';
 import 'HomeScreen.dart';
-
 const firebaseOptions = FirebaseOptions(
   apiKey: "AIzaSyD_NhvHwU8VWUDnjeEiJ3TO41m1DEkjcNY",
   appId: "1:629924598626:android:e54d17b1d2b5896ba9d23b",

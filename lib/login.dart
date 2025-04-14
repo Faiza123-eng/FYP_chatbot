@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'signup.dart'; // Your signup page
+//Google sign in
+import 'package:heartheard/google_sign_in_provider.dart';
+
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -135,8 +138,40 @@ class _LoginPageState extends State<LoginPage> {
                     ),
                     TextButton(
                       onPressed: () {
-                        // Forgot password logic here
-                      },
+                        showDialog(
+                          context: context,
+                          builder: (context) {
+                            TextEditingController resetController = TextEditingController();
+                            return AlertDialog(
+                              title: Text('Reset Password'),
+                              content: TextField(
+                                controller: resetController,
+                                decoration: InputDecoration(hintText: "Enter your email"),
+                              ),
+                              actions: [
+                                TextButton(
+                                  onPressed: () async {
+                                    try {
+                                      await FirebaseAuth.instance
+                                          .sendPasswordResetEmail(email: resetController.text.trim());
+                                      Navigator.of(context).pop();
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('Password reset email sent!')),
+                                      );
+                                    } catch (e) {
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        SnackBar(content: Text('Error: $e')),
+                                      );
+                                    }
+                                  },
+                                  child: Text('Send'),
+                                ),
+                              ],
+                            );
+                          },
+                        );
+                      }
+                      ,
                       child: Text(
                         "Forgot Password?",
                         style: TextStyle(color: primaryColor),
@@ -165,6 +200,21 @@ class _LoginPageState extends State<LoginPage> {
                   ),
                 ),
                 const SizedBox(height: 20),
+                ElevatedButton.icon(
+                  icon: Image.asset('assets/Google.png', height: 24), // optional Google icon
+                  label: const Text("Sign in with Google"),
+                  onPressed: () async {
+                    final userCredential = await GoogleSignInProvider().signInWithGoogle();
+                    if (userCredential != null) {
+                      Navigator.pushReplacementNamed(context, '/home');
+                    } else {
+                      // Show error or handle cancellation
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text("Google Sign-In cancelled or failed")),
+                      );
+                    }
+                  },
+                ),
 
                 // Sign Up
                 Row(
