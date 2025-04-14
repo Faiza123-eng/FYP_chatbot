@@ -77,14 +77,14 @@ class HeartHeardApp extends StatelessWidget {
         scaffoldBackgroundColor: Colors.white,
         useMaterial3: true,
       ),
-      home: HomeScreen(),
-      // initialRoute: '/',
-      // routes: {
-      //   '/': (context) => const SplashScreen(),
-      //   '/login': (context) => LoginPage(),
-      //   '/home': (context) => const HomeScreen(),
-      //
-      // },
+
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+        '/login': (context) => LoginPage(),
+        '/home': (context) => const HomeScreen(),
+
+      },
     );
   }
 }
