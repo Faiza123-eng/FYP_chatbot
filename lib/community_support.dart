@@ -1,6 +1,13 @@
 
-
+import 'dart:typed_data';
+import 'dart:io';
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
+import 'package:intl/intl.dart'; // add this to pubspec.yaml if not already
+
 
 class CommunitySupportApp extends StatelessWidget {
   const CommunitySupportApp({super.key});
@@ -33,6 +40,7 @@ class TemplateCreationPage extends StatefulWidget {
 }
 
 class TemplateCreationPageState extends State<TemplateCreationPage> {
+  final GlobalKey _previewKey = GlobalKey();
   Color _selectedBackgroundColor = const Color(0xFFF7F7F7);
   Color _textColor = Colors.white;
   String _selectedFont = 'Roboto';
@@ -61,6 +69,7 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
 
   final List<String> emojis = ["🙂", "😊", "😇", "💪", "🌈", "❤️", "🌻"];
 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -80,38 +89,41 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
           // Fixed Template Preview with border and more vertical space
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
-            child: Container(
-              height: 250.0, // Increase height to take more vertical space
-              decoration: BoxDecoration(
-                color: _selectedBackgroundColor,
-                borderRadius: BorderRadius.circular(16.0),
-                border: Border.all(color: const Color(0xFF6B6EAB), width: 2), // Added border
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(0.1),
-                    blurRadius: 8,
-                    offset: const Offset(0, 4),
-                  ),
-                ],
-              ),
-              child: Center(
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Text(
-                    "$_selectedEmoji $_inputText",
-                    style: TextStyle(
-                      fontSize: 24.0,
-                      fontWeight: FontWeight.bold,
-                      color: _textColor,
-                      fontFamily: _selectedFont,
+            child: RepaintBoundary(
+              key: _previewKey,
+              child: Container(
+                height: 250.0,
+                decoration: BoxDecoration(
+                  color: _selectedBackgroundColor,
+                  borderRadius: BorderRadius.circular(16.0),
+                  border: Border.all(color: const Color(0xFF6B6EAB), width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withOpacity(0.1),
+                      blurRadius: 8,
+                      offset: const Offset(0, 4),
                     ),
-                    textAlign: TextAlign.center,
+                  ],
+                ),
+                child: Center(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16.0),
+                    child: Text(
+                      "$_selectedEmoji $_inputText",
+                      style: TextStyle(
+                        fontSize: 24.0,
+                        fontWeight: FontWeight.bold,
+                        color: _textColor,
+                        fontFamily: _selectedFont,
+                      ),
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 ),
               ),
             ),
           ),
-          // Scrollable Customization Options
+      // Scrollable Customization Options
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
@@ -170,9 +182,7 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
                           tooltip: 'Share this template with others',
                         ),
                         _buildActionButton(
-                          onPressed: () {
-                            // Add download functionality here
-                          },
+                          onPressed: _downloadTemplate,
                           icon: Icons.download,
                           label: 'Download Template',
                           tooltip: 'Download this template as an image',
@@ -388,6 +398,79 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
         ),
       ),
     );
+  }
+  // Future<void> _downloadTemplate() async {
+  //   try {
+  //     RenderRepaintBoundary boundary = _previewKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+  //     ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+  //     ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+  //     Uint8List pngBytes = byteData!.buffer.asUint8List();
+  //
+  //     // Request storage permission
+  //     final status = await Permission.storage.request();
+  //     if (status.isGranted) {
+  //       final directory = await getExternalStorageDirectory();
+  //       final path = '${directory!.path}/template_${DateTime.now().millisecondsSinceEpoch}.png';
+  //       final file = File(path);
+  //       await file.writeAsBytes(pngBytes);
+  //
+  //       if (!mounted) return;
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         SnackBar(content: Text("Template saved to $path")),
+  //       );
+  //     } else {
+  //       ScaffoldMessenger.of(context).showSnackBar(
+  //         const SnackBar(content: Text("Storage permission denied")),
+  //       );
+  //     }
+  //   } catch (e) {
+  //     debugPrint("Error downloading template: $e");
+  //     ScaffoldMessenger.of(context).showSnackBar(
+  //       const SnackBar(content: Text("Download failed. Try again.")),
+  //     );
+  //   }
+  // }
+  Future<void> _downloadTemplate() async {
+    try {
+      RenderRepaintBoundary boundary = _previewKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      ui.Image image = await boundary.toImage(pixelRatio: 3.0);
+      ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
+      Uint8List pngBytes = byteData!.buffer.asUint8List();
+
+      final status = await Permission.storage.request();
+      if (status.isGranted) {
+        final now = DateTime.now();
+        final formatter = DateFormat('yyyyMMdd_HHmmss');
+        final fileName = "template_${formatter.format(now)}.png";
+
+        final directory = Directory('/storage/emulated/0/Pictures');
+        if (!await directory.exists()) {
+          await directory.create(recursive: true);
+        }
+
+        final filePath = "${directory.path}/$fileName";
+        final file = File(filePath);
+        await file.writeAsBytes(pngBytes);
+
+        // Let MediaScanner know there's a new file
+        final result = await Process.run('am', ['broadcast', '-a', 'android.intent.action.MEDIA_SCANNER_SCAN_FILE', '-d', 'file://$filePath']);
+        debugPrint(result.stdout);
+
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text("Template saved to Gallery")),
+        );
+      } else {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text("Storage permission denied")),
+        );
+      }
+    } catch (e) {
+      debugPrint("Download error: $e");
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Download failed. Try again on real device.")),
+      );
+    }
   }
 
 
