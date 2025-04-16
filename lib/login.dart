@@ -1,9 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'signup.dart'; // Your signup page
-//Google sign in
+import 'signup.dart';
 import 'package:heartheard/google_sign_in_provider.dart';
-
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -20,10 +18,21 @@ class _LoginPageState extends State<LoginPage> {
 
   void login(BuildContext context) async {
     try {
-      await FirebaseAuth.instance.signInWithEmailAndPassword(
+      UserCredential userCredential = await FirebaseAuth.instance.signInWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text,
       );
+
+      final user = userCredential.user;
+
+      if (user != null && !user.emailVerified) {
+        // Email is not verified
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Please verify your email address.')),
+        );
+        return; // Stop the login process
+      }
+
       Navigator.pushNamed(context, '/home');
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -170,8 +179,7 @@ class _LoginPageState extends State<LoginPage> {
                             );
                           },
                         );
-                      }
-                      ,
+                      },
                       child: Text(
                         "Forgot Password?",
                         style: TextStyle(color: primaryColor),
@@ -206,6 +214,14 @@ class _LoginPageState extends State<LoginPage> {
                   onPressed: () async {
                     final userCredential = await GoogleSignInProvider().signInWithGoogle();
                     if (userCredential != null) {
+                      final user = FirebaseAuth.instance.currentUser;
+                      if (user != null && !user.emailVerified) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(content: Text('Please verify your email address.')),
+                        );
+                        await FirebaseAuth.instance.signOut(); // Sign out the unverified Google user
+                        return;
+                      }
                       Navigator.pushReplacementNamed(context, '/home');
                     } else {
                       // Show error or handle cancellation
