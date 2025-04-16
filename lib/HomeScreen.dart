@@ -97,7 +97,7 @@ class _HomeScreenState extends State<HomeScreen> {
         flexibleSpace: Container(
           decoration: const BoxDecoration(
             gradient: LinearGradient(
-              colors: [Color(0xFFA6C2A5), Color(0xFF1B5E3A)],
+              colors: [Color(0xFF1D5F3B), Color(0xFF1B5E3A)],
               begin: Alignment.topLeft,
               end: Alignment.bottomRight,
             ),
