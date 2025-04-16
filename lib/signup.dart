@@ -1,5 +1,7 @@
+
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/gestures.dart';
 
 class SignupPage extends StatefulWidget {
   const SignupPage({super.key});
@@ -16,14 +18,26 @@ class _SignupPageState extends State<SignupPage> {
   final TextEditingController contactNumberController = TextEditingController();
 
   bool passwordVisible = false;
+  final Color primaryColor = Color(0xFF4CAF50); // example green
 
   void signup(BuildContext context) async {
     try {
-      await FirebaseAuth.instance.createUserWithEmailAndPassword(
+      UserCredential userCredential = await FirebaseAuth.instance
+          .createUserWithEmailAndPassword(
         email: emailController.text.trim(),
         password: passwordController.text,
       );
-      Navigator.pop(context); // Navigate to login or home
+
+      // Send email verification
+      await userCredential.user!.sendEmailVerification();
+
+      // Navigate to verification pending screen, passing primaryColor
+      Navigator.push(
+        context,
+        MaterialPageRoute(builder: (context) => VerificationPendingPage(email: emailController.text, primaryColor: primaryColor)),
+      );
+
+      // Remove the SnackBar here, as we're navigating to a new page
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Signup failed: $e')),
@@ -47,7 +61,7 @@ class _SignupPageState extends State<SignupPage> {
 
   @override
   Widget build(BuildContext context) {
-    Color primaryColor = const Color(0xFF1B5E3A);
+    Color primaryColor = const Color(0xFF1B5E3A); // This local definition shadows the class one
 
     return Scaffold(
       backgroundColor: Colors.white,
@@ -173,6 +187,71 @@ class _SignupPageState extends State<SignupPage> {
                   ),
                 ],
               ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+// New Verification Pending Page
+class VerificationPendingPage extends StatelessWidget {
+  final String email;
+  final Color primaryColor; // Receive primaryColor as an argument
+
+  const VerificationPendingPage({super.key, required this.email, required this.primaryColor});
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Verify Your Email'),
+      ),
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Text(
+                'Please check your email to verify your account.',
+                textAlign: TextAlign.center,
+                style: TextStyle(fontSize: 16),
+              ),
+              const SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: () async {
+                  try {
+                    await FirebaseAuth.instance.currentUser!.sendEmailVerification();
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(content: Text('Verification email resent.')),
+                    );
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Failed to resend verification email: $e')),
+                    );
+                  }
+                },
+                child: const Text('Resend Verification Email'),
+              ),
+              const SizedBox(height: 20),
+              RichText(
+                textAlign: TextAlign.center,
+                text: TextSpan(
+                  style: const TextStyle(fontSize: 14, color: Colors.grey),
+                  children: <TextSpan>[
+                    const TextSpan(text: 'If you have verified, please return to the '),
+                    TextSpan(
+                      text: 'Login',
+                      style: TextStyle(color: primaryColor), // Use the passed primaryColor
+                      recognizer: TapGestureRecognizer()
+                        ..onTap = () => Navigator.pop(context),
+                    ),
+                    const TextSpan(text: ' screen.'),
+                  ],
+                ),
+              )
             ],
           ),
         ),
