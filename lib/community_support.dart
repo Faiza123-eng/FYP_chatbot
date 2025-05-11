@@ -1,4 +1,3 @@
-
 import 'dart:typed_data';
 import 'dart:io';
 import 'dart:ui' as ui;
@@ -7,6 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:intl/intl.dart'; // add this to pubspec.yaml if not already
+import 'package:image_gallery_saver/image_gallery_saver.dart'; // Import image_gallery_saver
 
 
 class CommunitySupportApp extends StatelessWidget {
@@ -15,22 +15,10 @@ class CommunitySupportApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      // appBar: AppBar(
-      //   title: const Text(
-      //     'Create Your Support Template',
-      //     style: TextStyle(color: Colors.white),
-      //   ),
-      //   backgroundColor: const Color(0xFF6B6EAB),
-      //   centerTitle: true,
-      //   elevation: 5,
-      // ),
       body: TemplateCreationPage(),
     );
   }
 }
-
-// Rest of your TemplateCreationPage code...
-
 
 class TemplateCreationPage extends StatefulWidget {
   const TemplateCreationPage({super.key});
@@ -42,24 +30,24 @@ class TemplateCreationPage extends StatefulWidget {
 class TemplateCreationPageState extends State<TemplateCreationPage> {
   final GlobalKey _previewKey = GlobalKey();
   Color _selectedBackgroundColor = const Color(0xFFF7F7F7);
-  Color _textColor = Colors.white;
+  Color _textColor = Colors.black;
   String _selectedFont = 'Roboto';
   String _inputText = "Your Custom Text Here";
   String _selectedEmoji = "🙂";
 
   final List<Color> backgroundColors = [
     const Color(0xFFF7F7F7),
-    const Color(0xFF6B6EAB),
     const Color(0xFF3A3B42),
+    Colors.green.shade100,
     Colors.pink.shade100,
     Colors.yellow.shade100,
     Colors.blue.shade100,
-    Colors.green.shade100,
+    Colors.orange.shade100,
   ];
 
   final List<Color> textColors = [
-    Colors.white,
     Colors.black,
+    Colors.white,
     Colors.red,
     Colors.blue,
     Colors.green,
@@ -67,8 +55,7 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
     Colors.purple,
   ];
 
-  final List<String> emojis = ["🙂", "😊", "😇", "💪", "🌈", "❤️", "🌻"];
-
+  final List<String> emojis = ["🙂", "😊", "😇", "💪", "🌈", "❤", "🌻"];
 
   @override
   Widget build(BuildContext context) {
@@ -78,17 +65,20 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
         iconTheme: const IconThemeData(color: Colors.white),
         title: const Text(
           'Create Your Support Template',
-          style: TextStyle(color: Colors.white, fontFamily: 'Sora', fontWeight: FontWeight.bold),
+          style: TextStyle(
+            color: Colors.white,
+            fontFamily: 'Sora',
+            fontWeight: FontWeight.bold,
+          ),
         ),
-        backgroundColor: const Color(0xFF6B6EAB),
+        backgroundColor: Color(0xFF1B5E3A),
         centerTitle: true,
         elevation: 5,
       ),
       body: Column(
         children: [
-          // Fixed Template Preview with border and more vertical space
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 10.0),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
             child: RepaintBoundary(
               key: _previewKey,
               child: Container(
@@ -96,11 +86,11 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
                 decoration: BoxDecoration(
                   color: _selectedBackgroundColor,
                   borderRadius: BorderRadius.circular(16.0),
-                  border: Border.all(color: const Color(0xFF6B6EAB), width: 2),
+                  border: Border.all(color: Color(0xFF1B5E3A), width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: Colors.black.withOpacity(0.1),
-                      blurRadius: 8,
+                      color: Colors.black.withOpacity(0.05),
+                      blurRadius: 10,
                       offset: const Offset(0, 4),
                     ),
                   ],
@@ -123,17 +113,14 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
               ),
             ),
           ),
-      // Scrollable Customization Options
           Expanded(
             child: SingleChildScrollView(
               child: Padding(
-                padding: const EdgeInsets.all(16.0),
+                padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    Center(
-                      child: _buildSectionHeader("Customize Your Template"),
-                    ),
+                    _buildSectionHeader("Customize Your Template"),
                     const SizedBox(height: 10),
                     _buildRoundedCard(
                       icon: Icons.format_paint,
@@ -168,14 +155,13 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
                       label: "Select Emoji/Icon",
                       child: _buildEmojiPicker(),
                     ),
-                    const SizedBox(height: 20),
-                    // Centered Action Buttons
+                    const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       children: [
                         _buildActionButton(
                           onPressed: () {
-                            // Add sharing functionality here
+                            // Placeholder for share logic
                           },
                           icon: Icons.share,
                           label: 'Share Template',
@@ -189,6 +175,7 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
                         ),
                       ],
                     ),
+                    const SizedBox(height: 20),
                   ],
                 ),
               ),
@@ -199,23 +186,12 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
     );
   }
 
-  // Widget _buildSectionHeader(String title) {
-  //   return Text(
-  //     title,
-  //     style: const TextStyle(
-  //       fontSize: 22.0,
-  //       color: Color(0xFF3A3B42),
-  //       fontWeight: FontWeight.bold,
-  //     ),
-  //     textAlign: TextAlign.center, // Centered heading
-  //   );
-  // }
   Widget _buildSectionHeader(String title) {
     return Text(
       title,
-      style: const TextStyle(
+      style: TextStyle(
         fontSize: 22.0,
-        color: Color(0xFF6B6EAB), // Change text color to purple
+        color: Colors.green.shade700,
         fontWeight: FontWeight.bold,
         fontFamily: 'Sora',
       ),
@@ -223,32 +199,31 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
     );
   }
 
-
   Widget _buildRoundedCard({
     required IconData icon,
     required String label,
     required Widget child,
   }) {
     return Card(
-      color: const Color(0xFFE0E0E0), // Updated to a neutral soft gray color
+      color: const Color(0xFFEFF7EF),
       margin: const EdgeInsets.symmetric(vertical: 8.0),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12.0)),
-      elevation: 3,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14.0)),
+      elevation: 2,
       child: Padding(
-        padding: const EdgeInsets.all(12.0),
+        padding: const EdgeInsets.all(14.0),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
-                Icon(icon, color: const Color(0xFF6B6EAB)),
+                Icon(icon, color: Colors.green.shade700),
                 const SizedBox(width: 10),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 18.0,
-                    color: Color(0xFF6B6EAB),
-                    fontWeight: FontWeight.w500,
+                    color: Colors.green.shade700,
+                    fontWeight: FontWeight.w600,
                     fontFamily: 'Sora',
                   ),
                 ),
@@ -288,8 +263,7 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
   Widget _buildFontSelector() {
     return DropdownButton<String>(
       value: _selectedFont,
-      items: <String>['Roboto', 'Arial', 'Times New Roman']
-          .map((String font) {
+      items: <String>['Roboto', 'Arial', 'Times New Roman'].map((String font) {
         return DropdownMenuItem<String>(
           value: font,
           child: Text(font),
@@ -309,8 +283,12 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
         labelText: "Enter your text",
         labelStyle: const TextStyle(color: Color(0xFF3A3B42)),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(8.0),
-          borderSide: const BorderSide(color: Color(0xFF6B6EAB)),
+          borderRadius: BorderRadius.circular(10.0),
+          borderSide: BorderSide(color: Colors.green.shade600),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10.0),
+          borderSide: BorderSide(color: Colors.green.shade800),
         ),
       ),
       onChanged: (text) {
@@ -338,34 +316,6 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
     );
   }
 
-  // Widget _buildActionButton({
-  //   required VoidCallback onPressed,
-  //   required IconData icon,
-  //   required String label,
-  //   required String tooltip,
-  // }) {
-  //   return Tooltip(
-  //     message: tooltip,
-  //     child: ElevatedButton(
-  //       onPressed: onPressed,
-  //       style: ElevatedButton.styleFrom(
-  //         backgroundColor: const Color(0xFF6B6EAB),
-  //         padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-  //         textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
-  //       ),
-  //       child: Row(
-  //         mainAxisSize: MainAxisSize.min,
-  //         mainAxisAlignment: MainAxisAlignment.center,
-  //         children: [
-  //           Icon(icon, color: Colors.white, size: 24),
-  //           const SizedBox(width: 8),
-  //           Text(label),
-  //         ],
-  //       ),
-  //     ),
-  //   );
-  // }
-
   Widget _buildActionButton({
     required VoidCallback onPressed,
     required IconData icon,
@@ -377,59 +327,38 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
       child: ElevatedButton(
         onPressed: onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: const Color(0xFF6B6EAB),
-          padding: const EdgeInsets.symmetric(horizontal: 8.0, vertical: 12.0), // Adjust padding
-          alignment: Alignment.center, // Center content within the button
-          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold, color: Colors.white),
+          backgroundColor: Colors.green.shade600,
+          padding: const EdgeInsets.symmetric(horizontal: 12.0, vertical: 14.0),
+          textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(10.0),
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(icon, color: Colors.white, size: 24,),
+            Icon(icon, color: Colors.white, size: 22),
             const SizedBox(width: 8),
-            // Text(label,  ),
             Text(
               label,
-              style: const TextStyle(fontFamily: 'Sora', color: Colors.white),  // Added font family here
+              style: const TextStyle(fontFamily: 'Sora', color: Colors.white),
             ),
-
           ],
         ),
       ),
     );
   }
-  // Future<void> _downloadTemplate() async {
-  //   try {
-  //     RenderRepaintBoundary boundary = _previewKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
-  //     ui.Image image = await boundary.toImage(pixelRatio: 3.0);
-  //     ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
-  //     Uint8List pngBytes = byteData!.buffer.asUint8List();
-  //
-  //     // Request storage permission
-  //     final status = await Permission.storage.request();
-  //     if (status.isGranted) {
-  //       final directory = await getExternalStorageDirectory();
-  //       final path = '${directory!.path}/template_${DateTime.now().millisecondsSinceEpoch}.png';
-  //       final file = File(path);
-  //       await file.writeAsBytes(pngBytes);
-  //
-  //       if (!mounted) return;
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         SnackBar(content: Text("Template saved to $path")),
-  //       );
-  //     } else {
-  //       ScaffoldMessenger.of(context).showSnackBar(
-  //         const SnackBar(content: Text("Storage permission denied")),
-  //       );
-  //     }
-  //   } catch (e) {
-  //     debugPrint("Error downloading template: $e");
-  //     ScaffoldMessenger.of(context).showSnackBar(
-  //       const SnackBar(content: Text("Download failed. Try again.")),
-  //     );
-  //   }
-  // }
+
+  // Download template logic remains unchanged
+  Future<void> requestPermissions() async {
+    final status = await Permission.photos.request();
+    if (!status.isGranted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Storage permission denied")),
+      );
+    }
+  }
+
   Future<void> _downloadTemplate() async {
     try {
       RenderRepaintBoundary boundary = _previewKey.currentContext!.findRenderObject() as RenderRepaintBoundary;
@@ -437,42 +366,23 @@ class TemplateCreationPageState extends State<TemplateCreationPage> {
       ByteData? byteData = await image.toByteData(format: ui.ImageByteFormat.png);
       Uint8List pngBytes = byteData!.buffer.asUint8List();
 
-      final status = await Permission.storage.request();
-      if (status.isGranted) {
-        final now = DateTime.now();
-        final formatter = DateFormat('yyyyMMdd_HHmmss');
-        final fileName = "template_${formatter.format(now)}.png";
+      await requestPermissions();
 
-        final directory = Directory('/storage/emulated/0/Pictures');
-        if (!await directory.exists()) {
-          await directory.create(recursive: true);
-        }
-
-        final filePath = "${directory.path}/$fileName";
-        final file = File(filePath);
-        await file.writeAsBytes(pngBytes);
-
-        // Let MediaScanner know there's a new file
-        final result = await Process.run('am', ['broadcast', '-a', 'android.intent.action.MEDIA_SCANNER_SCAN_FILE', '-d', 'file://$filePath']);
-        debugPrint(result.stdout);
-
-        if (!mounted) return;
+      final result = await ImageGallerySaver.saveImage(pngBytes);
+      if (result['isSuccess'] == true) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text("Template saved to Gallery")),
+          const SnackBar(content: Text("Template saved to Gallery!")),
         );
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text("Storage permission denied")),
+          const SnackBar(content: Text("Failed to save image")),
         );
       }
     } catch (e) {
-      debugPrint("Download error: $e");
+      print("Error downloading template: $e");
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text("Download failed. Try again on real device.")),
+        const SnackBar(content: Text("Download failed. Try again.")),
       );
     }
   }
-
-
-
 }

@@ -209,7 +209,7 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const SizedBox(height: 20),
                 ElevatedButton.icon(
-                  icon: Image.asset('assets/Google.png', height: 24), // optional Google icon
+                  icon: Image.asset('assets/images/google.png', height: 24), // optional Google icon
                   label: const Text("Sign in with Google"),
                   onPressed: () async {
                     final userCredential = await GoogleSignInProvider().signInWithGoogle();

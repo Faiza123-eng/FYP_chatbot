@@ -1,389 +1,229 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
-import 'package:heartheard/HomeScreen.dart';
-import 'package:heartheard/analytics_screen.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:heartheard/subscription_screen.dart';
 
-class ReportScreen extends StatelessWidget {
-  final Color deepGreen = Color(0xFF1B5E3A);
-  final Color lightGreen = Color(0xFFDFF5E3);
-  final Color accentPurple = Color(0xFFB99AFF);
-  Widget _buildHeader(BuildContext context) {
-    return Row(
-      children: [
-        IconButton(
-          icon: const Icon(Icons.arrow_back),
-          color: Color(0xFF1B5E3A), // primaryGreen
-          onPressed: () => Navigator.pop(context),
-        ),
-        const SizedBox(width: 16),
-        const CircleAvatar(
-          radius: 32,
-          backgroundColor: Color(0xFFDFF5E3),
-          child: Icon(Icons.person, size: 36, color: Color(0xFF1B5E3A)),
-        ),
-        const SizedBox(width: 16),
-        Column(
+import 'dummy_detailed_report_screen.dart';
+
+class ReportsAnalyticsScreen extends StatefulWidget {
+  @override
+  _ReportsAnalyticsScreenState createState() => _ReportsAnalyticsScreenState();
+}
+
+class _ReportsAnalyticsScreenState extends State<ReportsAnalyticsScreen> {
+  bool isLoading = true;
+  bool isPremiumUser = false; // Replace with actual premium user check
+  Map<String, List<FlSpot>> moodSpots = {
+    'stressLevel': [],
+    'sleepQuality': [],
+    'energyLevel': [],
+    'motivation': [],
+    'emojiMood': [],
+  };
+  List<String> days = [];
+
+  @override
+  void initState() {
+    super.initState();
+    fetchMoodData();
+  }
+
+  Future<void> fetchMoodData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final uid = user.uid;
+    final today = DateTime.now();
+    final firestore = FirebaseFirestore.instance;
+
+    Map<String, List<FlSpot>> tempData = {
+      'stressLevel': [],
+      'sleepQuality': [],
+      'energyLevel': [],
+      'motivation': [],
+      'emojiMood': [],
+    };
+    List<String> dayLabels = [];
+
+    Map<String, int> emojiToScore = {
+      '😄': 5,
+      '🙂': 4,
+      '😐': 3,
+      '🙁': 2,
+      '😢': 1,
+    };
+
+    for (int i = 6; i >= 0; i--) {
+      final date = today.subtract(Duration(days: i));
+      final dateStr = "${date.year}-${date.month.toString().padLeft(2, '0')}-${date.day.toString().padLeft(2, '0')}";
+      final doc = await firestore
+          .collection('mood_logs')
+          .doc(uid)
+          .collection('daily_logs')
+          .doc(dateStr)
+          .get();
+
+      dayLabels.add("${date.day}/${date.month}");
+
+      if (doc.exists) {
+        final data = doc.data()!;
+        tempData['stressLevel']!.add(FlSpot((6 - i).toDouble(), (data['stressLevel'] ?? 0) * 20.0));
+        tempData['sleepQuality']!.add(FlSpot((6 - i).toDouble(), (data['sleepQuality'] ?? 0) * 20.0));
+        tempData['energyLevel']!.add(FlSpot((6 - i).toDouble(), (data['energyLevel'] ?? 0) * 20.0));
+        tempData['motivation']!.add(FlSpot((6 - i).toDouble(), (data['motivation'] ?? 0) * 20.0));
+
+        final emoji = data['emojiMood'];
+        final emojiScore = emojiToScore[emoji] ?? 3; // Default to neutral
+        tempData['emojiMood']!.add(FlSpot((6 - i).toDouble(), emojiScore * 20.0));
+      } else {
+        tempData['stressLevel']!.add(FlSpot((6 - i).toDouble(), 0));
+        tempData['sleepQuality']!.add(FlSpot((6 - i).toDouble(), 0));
+        tempData['energyLevel']!.add(FlSpot((6 - i).toDouble(), 0));
+        tempData['motivation']!.add(FlSpot((6 - i).toDouble(), 0));
+        tempData['emojiMood']!.add(FlSpot((6 - i).toDouble(), 0));
+      }
+    }
+
+    setState(() {
+      moodSpots = tempData;
+      days = dayLabels;
+      isLoading = false;
+    });
+  }
+
+  Widget buildMoodGraph(String title, List<FlSpot> spots, Color color, {bool isLocked = false}) {
+    return Card(
+      elevation: 4,
+      margin: const EdgeInsets.symmetric(vertical: 12),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          children: const [
-            Text('Berit Elisabeth',
+          children: [
+            Text(title,
                 style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  color: Color(0xFF1B5E3A),
-                )),
-            Text('Therapy Progress',
-                style: TextStyle(
-                  color: Color(0xFF9E9E9E),
-                )),
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                    color: Colors.teal)),
+            SizedBox(
+              height: 150,
+              child: isLocked
+                  ? Stack(
+                children: [
+                  Center(child: Text('Locked', style: TextStyle(fontSize: 16, color: Colors.grey))),
+                  Center(child: Icon(Icons.lock, color: Colors.grey)),
+                ],
+              )
+                  : LineChart(
+                LineChartData(
+                  titlesData: FlTitlesData(
+                    bottomTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                        showTitles: true,
+                        reservedSize: 24,
+                        getTitlesWidget: (value, meta) {
+                          int index = value.toInt();
+                          if (index >= 0 && index < days.length) {
+                            return Text(days[index],
+                                style: TextStyle(
+                                    fontSize: 10, color: Colors.black54));
+                          }
+                          return const SizedBox.shrink();
+                        },
+                      ),
+                    ),
+                    leftTitles: AxisTitles(
+                      sideTitles: SideTitles(
+                          showTitles: true,
+                          interval: 20,
+                          getTitlesWidget: (value, meta) => Text(
+                              "${value.toInt()}%",
+                              style: TextStyle(
+                                  fontSize: 10, color: Colors.black54))),
+                    ),
+                  ),
+                  borderData: FlBorderData(show: true),
+                  gridData: FlGridData(show: true),
+                  lineBarsData: [
+                    LineChartBarData(
+                      spots: spots,
+                      isCurved: true,
+                      color: color,
+                      barWidth: 4,
+                      dotData: FlDotData(show: false),
+                      belowBarData: BarAreaData(show: true, color: color.withOpacity(0.3)),
+                    )
+                  ],
+                ),
+              ),
+            ),
+            if (isPremiumUser)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: Text('Summary: This is a weekly report for your $title trend.'),
+              ),
           ],
         ),
-      ],
+      ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.white,
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: ListView(
-            children: [
-              _buildHeader(context),
-              SizedBox(height: 20),
-              SizedBox(height: 24),
-              _buildProgressCard(),
-              SizedBox(height: 20),
-
-              // Health PDF Reports Section
-              Text(
-                "Mental Health Reports",
-                style: TextStyle(
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
-                    color: deepGreen),
-              ),
-              SizedBox(height: 10),
-              _buildPdfTile("mental_health_apr_2025.pdf", "2.3 MB"),
-              _buildPdfTile("stress_levels_mar_2025.pdf", "1.1 MB"),
-              SizedBox(height: 20),
-              _buildExercisesSection(),
-              SizedBox(height: 24),
-
-
-              // Graph section
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    "Weekly Mental State",
-                    style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: deepGreen,
-                    ),
-                  ),
-                  Container(
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: accentPurple.withOpacity(0.1),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: Text(
-                      "Weekly",
-                      style: TextStyle(color: accentPurple),
-                    ),
-                  )
-                ],
-              ),
-              SizedBox(height: 16),
-              Padding(
-                padding: const EdgeInsets.all(12.0),
-                child: SizedBox(
-                  height: 200,
-                  child: LineChart(
-                    LineChartData(
-                      minY: 0,
-                      maxY: 100,
-                      gridData: FlGridData(
-                        show: true,
-                        drawVerticalLine: false,
-                        getDrawingHorizontalLine: (value) => FlLine(
-                          color: Colors.grey.withOpacity(0.2),
-                          strokeWidth: 1,
-                        ),
-                      ),
-                      borderData: FlBorderData(show: false),
-                      titlesData: FlTitlesData(
-                        leftTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            interval: 20,
-                            reservedSize: 32,
-                            getTitlesWidget: (value, meta) => Text(
-                              "${value.toInt()}%",
-                              style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                            ),
-                          ),
-                        ),
-                        bottomTitles: AxisTitles(
-                          sideTitles: SideTitles(
-                            showTitles: true,
-                            interval: 1,
-                            getTitlesWidget: (value, meta) {
-                              const days = ["Mo", "Tu", "We", "Th", "Fr", "Sa", "Su"];
-                              if (value >= 0 && value < days.length) {
-                                return Padding(
-                                  padding: const EdgeInsets.only(top: 8.0),
-                                  child: Text(
-                                    days[value.toInt()],
-                                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                                  ),
-                                );
-                              }
-                              return const SizedBox.shrink();
-                            },
-                          ),
-                        ),
-                        topTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                        rightTitles: AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                      ),
-                      lineBarsData: [
-                        LineChartBarData(
-                          isCurved: true,
-                          gradient: LinearGradient(
-                            colors: [
-                              Color(0xFF1B5E3A), // Deep Green
-                              Color(0xFF6CA8F1), // Soft Blue
-                            ],
-                          ),
-                          barWidth: 4,
-                          isStrokeCapRound: true,
-                          belowBarData: BarAreaData(
-                            show: true,
-                            gradient: LinearGradient(
-                              colors: [
-                                Color(0xFF6CA8F1).withOpacity(0.3),
-                                Color(0xFF1B5E3A).withOpacity(0.2),
-                                Colors.transparent,
-                              ],
-                              begin: Alignment.topCenter,
-                              end: Alignment.bottomCenter,
-                            ),
-                          ),
-                          dotData: FlDotData(
-                            show: true,
-                            getDotPainter: (spot, percent, barData, index) {
-                              return FlDotCirclePainter(
-                                radius: 4,
-                                color: Color(0xFF1B5E3A), // Your green color
-                                strokeWidth: 1,
-                                strokeColor: Colors.white,
-                              );
-                            },
-                          ),
-
-                          spots: [
-                            FlSpot(0, 40),
-                            FlSpot(1, 60),
-                            FlSpot(2, 90),
-                            FlSpot(3, 70),
-                            FlSpot(4, 80),
-                            FlSpot(5, 50),
-                            FlSpot(6, 65),
-                          ],
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-
-
-              SizedBox(height: 24),
-
-              // Summary Report
-              Text("Summary",
-                  style: TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
-                      color: deepGreen)),
-              SizedBox(height: 8),
-              _buildSummaryRow("Stress Level", "Moderate", Colors.orange),
-              _buildSummaryRow("Depression Score", "Low", Colors.green),
-              _buildSummaryRow("Overall Mental Health", "Improving", Colors.blue),
-              SizedBox(height: 16),
-              ElevatedButton.icon(
-                onPressed: () async {
-                  final snackBar = SnackBar(content: Text('Downloading PDF...'));
-                  ScaffoldMessenger.of(context).showSnackBar(snackBar);
-
-                  // Simulated download delay
-                  await Future.delayed(Duration(seconds: 2));
-
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('PDF downloaded successfully!')),
-                  );
+      appBar: AppBar(
+        backgroundColor: Colors.teal[100],
+        title: Text('Reports & Analytics'),
+      ),
+      body: isLoading
+          ? const Center(child: CircularProgressIndicator())
+          : SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            buildMoodGraph("Stress Level", moodSpots['stressLevel']!, Colors.redAccent),
+            if (isPremiumUser) ...[
+              buildMoodGraph("Sleep Quality", moodSpots['sleepQuality']!, Colors.blue),
+              buildMoodGraph("Energy Level", moodSpots['energyLevel']!, Colors.orange),
+              buildMoodGraph("Motivation", moodSpots['motivation']!, Colors.purple),
+              buildMoodGraph("Emoji Mood", moodSpots['emojiMood']!, Colors.teal),
+            ] else ...[
+              buildMoodGraph("Sleep Quality", [], Colors.blue, isLocked: true),
+              buildMoodGraph("Energy Level", [], Colors.orange, isLocked: true),
+              buildMoodGraph("Motivation", [], Colors.purple, isLocked: true),
+              buildMoodGraph("Emoji Mood", [], Colors.teal, isLocked: true),
+            ],
+            SizedBox(height: 20),
+            if (!isPremiumUser)
+              ElevatedButton(
+                onPressed: () {
+                  Navigator.push(
+                      context, MaterialPageRoute(builder: (_) => DummyDetailedReportScreen()));
                 },
-
-                icon: Icon(Icons.download,size: 18, // smaller icon
-                    color: Colors.white),
-                label: Text("Download PDF Report",  style: TextStyle(
-                  color: Colors.white, // make text white
-                  fontSize: 14,        // smaller text
-                ),),
-
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: deepGreen,
-                  padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8), // smaller padding
-                  textStyle: TextStyle(fontSize: 14),
-                  shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(30)),
-                ),
-              )
-            ],
-          ),
-        ),
-      ),
-      bottomNavigationBar: BottomNavigationBar(
-        selectedItemColor: deepGreen,
-        items: [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home ',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.analytics),
-            label: 'Analytics',
-          ),
-        ],
-        onTap: (index) {
-          if (index == 0) {
-            Navigator.pushAndRemoveUntil(
-              context,
-              MaterialPageRoute(builder: (context) => HomeScreen()),
-                  (route) => false,
-            );
-          } else if (index == 1) {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (context) => AnalyticsScreen()),
-            );
-          }
-        },
-      ),
-    );
-  }
-
-
-  Widget _buildPdfTile(String name, String size) {
-    return Container(
-      margin: EdgeInsets.symmetric(vertical: 6),
-      padding: EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: Color(0xFFF5F5F5),
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.picture_as_pdf, color: Colors.redAccent),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(name,
-                    style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
-                Text(size, style: TextStyle(color: Colors.grey, fontSize: 12)),
-              ],
-            ),
-          ),
-          Icon(Icons.arrow_forward_ios, size: 16)
-        ],
-      ),
-    );
-  }
-  Widget _buildProgressCard() {
-    return Container(
-      padding: EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        color: Color(0xFFE9F6F1),
-        borderRadius: BorderRadius.circular(20),
-      ),
-      child: Row(
-        children: [
-          Icon(Icons.favorite, color: Color(0xFF1B5E3A)),
-          SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: const [
-                Text("Today's Progress", style: TextStyle(fontWeight: FontWeight.bold)),
-                Text("You’ve completed 4 of 8 exercises today", style: TextStyle(color: Colors.grey)),
-              ],
-            ),
-          ),
-          Stack(
-            alignment: Alignment.center,
-            children: [
-              CircularProgressIndicator(
-                value: 0.5,
-                strokeWidth: 6,
-                backgroundColor: Colors.white,
-                valueColor: AlwaysStoppedAnimation(Color(0xFF1B5E3A)),
+                child: Text('Preview Complete Detailed Report'),
               ),
-              Text("4/8", style: TextStyle(color: Color(0xFF1B5E3A))),
-            ],
-          )
-        ],
-      ),
-    );
-  }
-
-  Widget _buildExercisesSection() {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text("Today's Exercises", style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-        SizedBox(height: 10),
-        _exerciseTile("Deep Breathing", "5 mins • AI Guided", true),
-        _exerciseTile("Progressive Muscle Relaxation", "10 mins • Game", false),
-        _exerciseTile("Cognitive Reframing", "7 mins • Chat", false),
-      ],
-    );
-  }
-
-  Widget _exerciseTile(String title, String subtitle, bool done) {
-    return Card(
-      margin: EdgeInsets.symmetric(vertical: 6),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      elevation: 2,
-      child: ListTile(
-        leading: Icon(Icons.accessibility_new_rounded, color: Color(0xFF1B5E3A)),
-        title: Text(title),
-        subtitle: Text(subtitle),
-        trailing: done
-            ? Icon(Icons.check_circle, color: Color(0xFF1B5E3A))
-            : Icon(Icons.radio_button_unchecked, color: Colors.grey),
-      ),
-    );
-  }
-
-
-  Widget _buildSummaryRow(String label, String value, Color dotColor) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 6),
-      child: Row(
-        children: [
-          CircleAvatar(radius: 6, backgroundColor: dotColor),
-          SizedBox(width: 10),
-          Text(label,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500)),
-          Spacer(),
-          Text(value,
-              style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-        ],
+            if (!isPremiumUser)
+              Card(
+                margin: const EdgeInsets.symmetric(vertical: 20),
+                child: ListTile(
+                  leading: Icon(Icons.lock, color: Colors.teal),
+                  title: Text('Unlock Full Reports',
+                      style: TextStyle(
+                          color: Colors.teal,
+                          fontWeight: FontWeight.bold)),
+                  subtitle: Text('Subscribe to access all detailed analytics.'),
+                  trailing: ElevatedButton(
+                    onPressed: () {
+                      Navigator.push(context, MaterialPageRoute(builder: (_) => SubscriptionScreen()));
+                    },
+                    child: Text('Subscribe'),
+                  ),
+                ),
+              ),
+          ],
+        ),
       ),
     );
   }

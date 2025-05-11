@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:heartheard/login.dart';
+import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
 
 import 'therapeutic_screen.dart';
 import 'SearchPage.dart';
@@ -11,6 +14,12 @@ import 'avatar_page.dart';
 import 'view_profile_page.dart';
 import 'find_psychologist_page.dart';
 import 'community_support.dart';
+import 'stress_exercise_screen.dart';
+import 'PTSDScreen.dart';
+import 'GriefScreen.dart';
+import 'DepressionScreen.dart';
+import 'AnxietyScreen.dart';
+
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -20,62 +29,213 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
-  String? _selectedMood;
-  bool _showPopup = true;
+  bool _showPopup = false;
+  bool _hasLoggedToday = false;
   int _selectedIndex = 0;
+  String? _userName;
 
-  final List<Map<String, dynamic>> moods = [
-    {'label': 'Happy', 'icon': Icons.sentiment_satisfied_alt},
-    {'label': 'Sad', 'icon': Icons.sentiment_dissatisfied},
-    {'label': 'Angry', 'icon': Icons.sentiment_very_dissatisfied},
-    {'label': 'Calm', 'icon': Icons.self_improvement},
-    {'label': 'Confused', 'icon': Icons.sentiment_neutral},
-    {'label': 'Anxious', 'icon': Icons.mood_bad},
-    {'label': 'Excited', 'icon': Icons.emoji_emotions},
-    {'label': 'Tired', 'icon': Icons.bedtime},
-    {'label': 'Lonely', 'icon': Icons.person_outline},
-  ];
-
-  final ScrollController _scrollController = ScrollController();
-
-  Future<void> _saveMood(String mood) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setString('selectedMood', mood);
-    setState(() {
-      _selectedMood = mood;
-    });
-  }
-
-  Future<void> _loadMood() async {
-    final prefs = await SharedPreferences.getInstance();
-    setState(() {
-      _selectedMood = prefs.getString('selectedMood');
-    });
-  }
+  Map<String, dynamic> _answers = {
+    'emojiMood': null,
+    'stressLevel': 3.0,
+    'sleepQuality': 3.0,
+    'energyLevel': 3.0,
+    'motivation': 3.0,
+  };
 
   @override
   void initState() {
     super.initState();
-    _loadMood();
-    _scrollController.addListener(() {
-      if (_scrollController.position.userScrollDirection == ScrollDirection.reverse) {
-        setState(() => _showPopup = false);
-      } else if (_scrollController.position.userScrollDirection == ScrollDirection.forward) {
-        setState(() => _showPopup = true);
+    _fetchUserName();
+    _checkMoodLogStatus();
+  }
+
+  Future<void> _fetchUserName() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      if (doc.exists) {
+        setState(() {
+          _userName = doc.data()?['name'] ?? 'User';
+        });
       }
+    }
+  }
+
+  Future<void> _checkMoodLogStatus() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+    final doc = await FirebaseFirestore.instance
+        .collection('mood_logs')
+        .doc(user.uid)
+        .collection('daily_logs')
+        .doc(today)
+        .get();
+
+    final shouldShow = !doc.exists;
+    setState(() {
+      _hasLoggedToday = doc.exists;
+      _showPopup = shouldShow;
+    });
+
+    if (shouldShow) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        showDialog(
+          context: context,
+          barrierDismissible: false,
+          builder: (context) => _buildPopup(context),
+        );
+      });
+    }
+  }
+
+  Future<void> _submitMoodLog() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user == null) return;
+
+    final today = DateFormat('yyyy-MM-dd').format(DateTime.now());
+
+    await FirebaseFirestore.instance
+        .collection('mood_logs')
+        .doc(user.uid)
+        .collection('daily_logs')
+        .doc(today)
+        .set({
+      'timestamp': FieldValue.serverTimestamp(),
+      'emojiMood': _answers['emojiMood'],
+      'stressLevel': _answers['stressLevel'],
+      'sleepQuality': _answers['sleepQuality'],
+      'energyLevel': _answers['energyLevel'],
+      'motivation': _answers['motivation'],
+    });
+
+    setState(() {
+      _hasLoggedToday = true;
+      _showPopup = false;
     });
   }
 
-  @override
-  void dispose() {
-    _scrollController.dispose();
-    super.dispose();
+  Widget _buildPopup(BuildContext context) {
+    return AlertDialog(
+      title: const Text('How are you feeling today?'),
+      content: StatefulBuilder(
+        builder: (context, setState) {
+          return SingleChildScrollView(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('1. How do you feel right now?'),
+                Wrap(
+                  spacing: 10,
+                  children: ['😊', '😐', '😢', '😡', '😫'].map((emoji) {
+                    return GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _answers['emojiMood'] = emoji;
+                        });
+                      },
+                      child: Container(
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          color: _answers['emojiMood'] == emoji
+                              ? Colors.blue.shade100
+                              : Colors.transparent,
+                        ),
+                        padding: const EdgeInsets.all(6),
+                        child: Text(
+                          emoji,
+                          style: const TextStyle(fontSize: 30),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+                const SizedBox(height: 15),
+                const Text('2. Stress level (1–5)'),
+                Slider(
+                  value: _answers['stressLevel'],
+                  onChanged: (val) {
+                    setState(() {
+                      _answers['stressLevel'] = val;
+                    });
+                  },
+                  min: 1,
+                  max: 5,
+                  divisions: 4,
+                  label: _answers['stressLevel'].toStringAsFixed(0),
+                ),
+                const Text('3. Sleep quality (1–5)'),
+                Slider(
+                  value: _answers['sleepQuality'],
+                  onChanged: (val) {
+                    setState(() {
+                      _answers['sleepQuality'] = val;
+                    });
+                  },
+                  min: 1,
+                  max: 5,
+                  divisions: 4,
+                  label: _answers['sleepQuality'].toStringAsFixed(0),
+                ),
+                const Text('4. Energy level (1–5)'),
+                Slider(
+                  value: _answers['energyLevel'],
+                  onChanged: (val) {
+                    setState(() {
+                      _answers['energyLevel'] = val;
+                    });
+                  },
+                  min: 1,
+                  max: 5,
+                  divisions: 4,
+                  label: _answers['energyLevel'].toStringAsFixed(0),
+                ),
+                const Text('5. Motivation (1–5)'),
+                Slider(
+                  value: _answers['motivation'],
+                  onChanged: (val) {
+                    setState(() {
+                      _answers['motivation'] = val;
+                    });
+                  },
+                  min: 1,
+                  max: 5,
+                  divisions: 4,
+                  label: _answers['motivation'].toStringAsFixed(0),
+                ),
+              ],
+            ),
+          );
+        },
+      ),
+      actions: [
+        TextButton(
+          onPressed: () {
+            setState(() {
+              _showPopup = false;
+            });
+            Navigator.of(context).pop();
+          },
+          child: const Text('Not Now'),
+        ),
+        ElevatedButton(
+          onPressed: () async {
+            await _submitMoodLog();
+            if (!mounted) return;
+            Navigator.of(context).pop();
+          },
+          child: const Text('Submit'),
+        ),
+      ],
+    );
   }
 
   Widget _getSelectedPage() {
     switch (_selectedIndex) {
       case 0:
-        return _buildMainContent(); // Home Content
+        return _buildMainContent();
       case 1:
         return Favoritepage();
       case 2:
@@ -127,15 +287,20 @@ class _HomeScreenState extends State<HomeScreen> {
           child: ListView(
             padding: EdgeInsets.zero,
             children: [
-              const UserAccountsDrawerHeader(
-                decoration: BoxDecoration(
+              UserAccountsDrawerHeader(
+                decoration: const BoxDecoration(
                   gradient: LinearGradient(
                     colors: [Color(0xFFA8D5BA), Color(0xFF1D5F3B)],
                   ),
                 ),
-                accountName: Text('User Name', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white)),
-                accountEmail: Text('Email@example.com', style: TextStyle(color: Colors.black87)),
-                currentAccountPicture: CircleAvatar(
+                accountName: Text(_userName ?? 'User',
+                    style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white)),
+                accountEmail: const Text('Email@example.com',
+                    style: TextStyle(color: Colors.black87)),
+                currentAccountPicture: const CircleAvatar(
                   backgroundColor: Colors.white,
                   child: Icon(Icons.person, size: 40, color: Color(0xFF4B9B6E)),
                 ),
@@ -164,14 +329,22 @@ class _HomeScreenState extends State<HomeScreen> {
                 borderRadius: BorderRadius.circular(20),
                 color: const Color(0xFF6BBF8A).withOpacity(0.7),
                 child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                  leading: const Icon(Icons.chat_bubble_outline, color: Color(0xFF1B5E3A)),
-                  title: const Text('Continue conversation', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white)),
-                  subtitle: const Text('Tap to continue your last session.', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black54)),
+                  contentPadding:
+                  const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                  leading: const Icon(Icons.chat_bubble_outline,
+                      color: Color(0xFF1B5E3A)),
+                  title: const Text('Continue conversation',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.white)),
+                  subtitle: const Text('Tap to continue your last session.',
+                      style: TextStyle(
+                          fontWeight: FontWeight.bold, color: Colors.black54)),
                   trailing: IconButton(
-                    icon: const Icon(Icons.arrow_forward_ios, color: Color(0xFF1B5E3A)),
+                    icon: const Icon(Icons.arrow_forward_ios,
+                        color: Color(0xFF1B5E3A)),
                     onPressed: () {
-                      Navigator.push(context, MaterialPageRoute(builder: (_) => const AvatarPage()));
+                      Navigator.push(context,
+                          MaterialPageRoute(builder: (_) => const AvatarPage()));
                     },
                   ),
                 ),
@@ -183,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> {
         currentIndex: _selectedIndex,
         onTap: (index) => setState(() => _selectedIndex = index),
         backgroundColor: Colors.white,
-        selectedItemColor: Color(0xFF1B5E3A),
+        selectedItemColor: const Color(0xFF1B5E3A),
         unselectedItemColor: Colors.grey,
         type: BottomNavigationBarType.fixed,
         items: const [
@@ -203,107 +376,211 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
     );
   }
-
+  Widget selfCareIcon(
+      BuildContext context,
+      IconData icon,
+      String label,
+      Color gradientColor,
+      Widget destinationPage,
+      ) {
+    return GestureDetector(
+      onTap: () => Navigator.push(
+        context,
+        MaterialPageRoute(builder: (_) => destinationPage),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        child: Column(
+          children: [
+            Container(
+              width: 70,
+              height: 70,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                gradient: LinearGradient(
+                  colors: [
+                    gradientColor.withOpacity(0.8),
+                    gradientColor.withOpacity(0.5),
+                  ],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                border: Border.all(color: Colors.white, width: 3),
+                boxShadow: [
+                  BoxShadow(
+                    color: gradientColor.withOpacity(0.3),
+                    blurRadius: 6,
+                    offset: Offset(0, 4),
+                  ),
+                ],
+              ),
+              child: Center(
+                child: Icon(icon, size: 30, color: Colors.white),
+              ),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              label,
+              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w500),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
   Widget _buildMainContent() {
     return SingleChildScrollView(
-      controller: _scrollController,
       padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Center(
             child: Column(
-              children: const [
-                Text('Good Morning, John!', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Color(0xFF1B5E3A))),
-                SizedBox(height: 8),
-                Text('Start your mental health journey now!', style: TextStyle(fontSize: 16, color: Colors.black54)),
-                SizedBox(height: 20),
-                Text('How do you feel today?', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF4B9B6E))),
-                SizedBox(height: 8),
+              children: [
+                Text(
+                  'Good Morning, ${_userName ?? 'User'}!',
+                  style: const TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF1B5E3A)),
+                ),
+                const SizedBox(height: 8),
+                const Text('Start your mental health journey now!',
+                    style: TextStyle(fontSize: 16, color: Colors.black54)),
+                // const SizedBox(height: 20),
+                // const Text('How do you feel today?',
+                //     style: TextStyle(
+                //         fontSize: 20,
+                //         fontWeight: FontWeight.bold,
+                //         color: Color(0xFF4B9B6E))),
+                const SizedBox(height: 8),
               ],
             ),
           ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: moods.map((mood) {
-                final isSelected = _selectedMood == mood['label'];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0),
-                  child: GestureDetector(
-                    onTap: () => _saveMood(mood['label']),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: 10),
-                        Container(
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: isSelected
-                                    ? const Color(0xFF6BBF8A).withOpacity(0.4)
-                                    : Colors.black26,
-                                blurRadius: isSelected ? 12 : 6,
-                                spreadRadius: 2,
-                              ),
-                            ],
-                            gradient: RadialGradient(
-                              colors: isSelected
-                                  ? [Color(0xFFA8D5BA), Color(0xFF4B9B6E)]
-                                  : [Colors.grey.shade300, Colors.grey.shade400],
-                            ),
-                          ),
-                          child: CircleAvatar(
-                            radius: 25,
-                            backgroundColor: Colors.transparent,
-                            child: Icon(mood['icon'], color: isSelected ? Colors.white : Color(0xFF1B5E3A), size: 45),
-                          ),
-                        ),
-                        const SizedBox(height: 8),
-                        Text(
-                          mood['label'],
-                          style: TextStyle(
-                            color: isSelected ? Color(0xFF1B5E3A) : Colors.grey.shade800,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                );
-              }).toList(),
-            ),
+          Divider(
+            color: Colors.grey,
+            thickness: 1.0,
+            indent: 16.0,
+            endIndent: 16.0,
           ),
           const SizedBox(height: 30),
+          // Self-care Sessions horizontal scroll
+          const Text(
+            'Self-Care Sessions',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Color(0xFF388E3C)),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            height: 100,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                selfCareIcon(context, Icons.self_improvement, 'Stress', Color(0xFF66BB6A), StressExerciseScreen()),
+                selfCareIcon(context, Icons.psychology_alt, 'Anxiety', Color(0xFF81C784), AnxietyScreen()),
+                selfCareIcon(context, Icons.sentiment_dissatisfied, 'Depression', Color(0xFFA5D6A7), DepressionScreen()),
+                selfCareIcon(context, Icons.security, 'PTSD', Color(0xFFC8E6C9), PTSDScreen()),
+                selfCareIcon(context, Icons.heart_broken, 'Grief', Color(0xFFB2DFDB), GriefScreen()),
+              ],
+            ),
+          ),
+          const SizedBox(height: 24),
+          Divider(
+            color: Colors.grey,
+            thickness: 1.0,
+            indent: 16.0,
+            endIndent: 16.0,
+          ),
+          const SizedBox(height: 29),
+          // AI Therapist section
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 6)],
+            ),
+            padding: const EdgeInsets.all(16),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 36,
+                  backgroundImage: AssetImage('assets/images/male_avatar.jpg'),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        'AI Therapist',
+                        style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Color(0xFF1B5E20)),
+                      ),
+                      const SizedBox(height: 4),
+                      const Text(
+                        'Talk to your personalized AI therapist.',
+                        style: TextStyle(color: Colors.black87),
+                      ),
+                      const SizedBox(height: 8),
+                      ElevatedButton(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: const Color(0xFF66BB6A),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                        ),
+                        onPressed: () {
+                          Navigator.push(context, MaterialPageRoute(builder: (_) => const AvatarPage()));
+                          // Replace with AI Therapist chat navigation
+                        },
+                        child: const Text('Start Conversation'),
+                      ),
+                    ],
+                  ),
+                )
+              ],
+            ),
+          ),
+          const SizedBox(height: 29),
+          Divider(
+            color: Colors.grey,
+            thickness: 1.0,
+            indent: 16.0,
+            endIndent: 16.0,
+          ),
+          const SizedBox(height: 24),
           _buildSectionCard(
             icon: Icons.spa,
             title: 'Therapeutic Activities',
             subtitle: 'Yoga, meditation, mindfulness...',
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => TherapeuticScreen())),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => TherapeuticScreen())),
           ),
           _buildSectionCard(
             icon: Icons.bar_chart,
             title: 'Daily Reports',
             subtitle: 'View your mood trends',
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ReportScreen())),
+            onTap: () =>
+                Navigator.push(context, MaterialPageRoute(builder: (_) => ReportsAnalyticsScreen())),
           ),
           _buildSectionCard(
             icon: Icons.person,
             title: 'View Profile',
             subtitle: 'See and update your details',
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => ViewProfilePage())),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => ViewProfilePage())),
           ),
           _buildSectionCard(
             icon: Icons.psychology_alt,
             title: 'Find Psychologist',
             subtitle: 'Connect with mental health professionals',
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => FindPsychologistPage())),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => FindPsychologistPage())),
           ),
           _buildSectionCard(
             icon: Icons.groups,
             title: 'Community Support',
             subtitle: 'Talk with others, share experiences',
-            onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => const CommunitySupportApp())),
+            onTap: () => Navigator.push(
+                context, MaterialPageRoute(builder: (_) => const CommunitySupportApp())),
           ),
           const SizedBox(height: 40),
         ],
@@ -314,14 +591,16 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget _buildDrawerItem(IconData icon, String title, BuildContext context) {
     return ListTile(
       leading: Icon(icon, color: const Color(0xFF1B5E3A)),
-      title: Text(title, style: const TextStyle(color: Colors.black, fontSize: 16)),
+      title: Text(title,
+          style: const TextStyle(color: Colors.black, fontSize: 16)),
       onTap: () async {
         if (title == 'View Profile') {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => ViewProfilePage()));
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => ViewProfilePage()));
         } else if (title == 'View Report') {
-          Navigator.push(context, MaterialPageRoute(builder: (context) => ReportScreen()));
+          Navigator.push(context,
+              MaterialPageRoute(builder: (context) => ReportsAnalyticsScreen()));
         } else if (title == 'Logout') {
-          // Show confirmation dialog
           bool? confirmLogout = await showDialog<bool>(
             context: context,
             builder: (context) => AlertDialog(
@@ -341,12 +620,10 @@ class _HomeScreenState extends State<HomeScreen> {
           );
 
           if (confirmLogout ?? false) {
-            // Clear session from SharedPreferences (if used)
             final prefs = await SharedPreferences.getInstance();
             await prefs.clear();
-
-            // Navigate to login screen (replace with your actual login screen)
-            Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => LoginPage()));
+            Navigator.pushReplacement(
+                context, MaterialPageRoute(builder: (_) => LoginPage()));
           }
         } else {
           Navigator.pop(context);
@@ -366,7 +643,8 @@ class _HomeScreenState extends State<HomeScreen> {
       margin: const EdgeInsets.only(bottom: 16),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        contentPadding:
+        const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
         leading: CircleAvatar(
           radius: 24,
           backgroundColor: const Color(0xFFA8D5BA),
@@ -380,5 +658,3 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 }
-
-

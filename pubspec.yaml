@@ -36,6 +36,12 @@
     shared_preferences: ^2.2.2
     path_provider: ^2.0.15
     intl: ^0.18.1
+    flutter_unity_widget: ^4.0.0
+    image_gallery_saver: ^2.0.3
+    flutter_staggered_animations: ^1.0.0
+    youtube_player_iframe: ^5.2.1
+    font_awesome_flutter: ^10.7.0
+
   
   dev_dependencies:
     flutter_test:
@@ -52,7 +58,7 @@
       - assets/images/female_avatar.jpg
       - assets/images/pattern.jpg
       - assets/images/flower2.jpg
-      - assets/images/Google.png
+      - assets/images/google.png
       - assets/images/credit-card.png
       - assets/images/visacard.png
       - assets/animation.json
