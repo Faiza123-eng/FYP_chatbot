@@ -1,5 +1,7 @@
+//Integrated one
 import 'package:flutter/material.dart';
-import 'package:country_picker/country_picker.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'visa_payment_screen.dart';
 import 'paypal_payment_screen.dart';
 import 'creditcard_payment_screen.dart';
@@ -18,31 +20,83 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
   String phone = '';
   String age = '';
   String gender = '';
-
+  bool _isLoading = false;
 
   final Color deepGreen = const Color(0xFF1D5F3B);
   final Color lightGreen = const Color(0xFFCFEFCE);
   final Color white = Colors.white;
 
-  void _saveForm() {
+  Future<void> _saveForm() async {
     if (_formKey.currentState!.validate()) {
-      _formKey.currentState!.save();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Details Saved')),
-      );
+      setState(() {
+        _isLoading = true;
+      });
+
+      try {
+        _formKey.currentState!.save();
+
+        // Get current user if logged in
+        final user = FirebaseAuth.instance.currentUser;
+        final userId = user?.uid ?? email; // Use email as ID if not logged in
+
+        // Save user data to Firestore
+        await FirebaseFirestore.instance.collection('users').doc(userId).set({
+          'name': name,
+          'email': email,
+          'phone': phone,
+          'age': age,
+          'gender': gender,
+          'updatedAt': FieldValue.serverTimestamp(),
+        }, SetOptions(merge: true));
+
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Details Saved')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error saving data: $e')),
+          );
+        }
+      } finally {
+        if (mounted) {
+          setState(() {
+            _isLoading = false;
+          });
+        }
+      }
     }
   }
 
-  void _navigateToPayment(String method) {
-    _saveForm(); // Save before navigating
-    if (_formKey.currentState!.validate()) {
+  void _navigateToPayment(String method) async {
+    await _saveForm(); // Save before navigating
+
+    if (_formKey.currentState!.validate() && mounted) {
       Widget nextScreen;
+
+      // Pass subscription price to all payment screens
+      final double subscriptionPrice = 9.99; // Monthly subscription price
+
       if (method == 'visa') {
-        nextScreen = VisaPaymentScreen(name: name, email: email);
+        nextScreen = VisaPaymentScreen(
+          name: name,
+          email: email,
+          amount: subscriptionPrice,
+        );
       } else if (method == 'paypal') {
-        nextScreen = PayPalPaymentScreen(name: name, email: email);
+        nextScreen = PayPalPaymentScreen(
+          name: name,
+          email: email,
+          amount: subscriptionPrice,
+        );
       } else {
-        nextScreen = CreditCardPaymentScreen(name: name, email: email);
+        nextScreen = CreditCardPaymentScreen(
+          name: name,
+          email: email,
+          amount: subscriptionPrice,
+        );
       }
 
       Navigator.push(context, MaterialPageRoute(builder: (_) => nextScreen));
@@ -76,7 +130,7 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
             ),
             const SizedBox(height: 24),
 
-            /// User Form
+            // User Form
             Form(
               key: _formKey,
               child: Column(
@@ -99,7 +153,13 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                       filled: true,
                       fillColor: lightGreen.withOpacity(0.3),
                     ),
-                    validator: (value) => value!.isEmpty ? 'Please enter your email' : null,
+                    validator: (value) {
+                      if (value!.isEmpty) return 'Please enter your email';
+                      if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
+                        return 'Please enter a valid email';
+                      }
+                      return null;
+                    },
                     keyboardType: TextInputType.emailAddress,
                     onSaved: (value) => email = value!,
                   ),
@@ -146,21 +206,20 @@ class _SubscriptionScreenState extends State<SubscriptionScreen> {
                   ),
                   const SizedBox(height: 12),
 
-
-
-
                   ElevatedButton.icon(
-                    onPressed: _saveForm,
-                    icon: const Icon(Icons.save),
+                    onPressed: _isLoading ? null : _saveForm,
+                    icon: _isLoading
+                        ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(color: deepGreen))
+                        : const Icon(Icons.save),
                     label: const Text('Save Details'),
-                    style: ElevatedButton.styleFrom(backgroundColor: deepGreen),
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.white12),
                   )
                 ],
               ),
             ),
             const SizedBox(height: 30),
 
-            /// Payment Options
+            // Payment Options
             const Text('Choose Payment Method:', style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
 

@@ -1,65 +1,68 @@
-name: heartheard
-description: "A new Flutter project."
-publish_to: 'none'
 
-version: 1.0.0+1
+  name: heartheard
+  description: "A new Flutter project."
+  publish_to: 'none'
 
-environment:
-  sdk: ^3.5.4
+  version: 1.0.0+1
 
-dependencies:
+  environment:
+    sdk: ^3.5.4
+
+  dependencies:
+    flutter:
+      sdk: flutter
+    cupertino_icons: ^1.0.8
+    http: ^1.1.0         # For API calls
+    uuid: ^4.5.1
+    internet_connection_checker: ^1.0.0+1
+    firebase_core: ^3.7.0
+    firebase_auth: ^5.3.2
+    google_sign_in: ^6.1.5
+    cloud_firestore: ^5.4.5
+    country_picker: ^2.0.23
+    cloud_functions: ^5.4.0
+    flutter_stripe: ^9.5.0+1
+    fl_chart: 0.69.0
+    google_fonts: ^6.1.0
+    flutter_staggered_grid_view: ^0.7.0
+    cached_network_image: ^3.3.0
+    url_launcher: ^6.2.5
+    lottie: ^2.6.0
+    # Update geolocator to the latest version compatible with your setup
+    geolocator: ^10.1.1
+    geolocator_android: ^4.4.0  # Update to newer version that supports latest Android embedding
+    geolocator_web: ^2.2.1
+    permission_handler: ^11.0.0
+    shared_preferences: ^2.2.2
+    path_provider: ^2.0.15
+    intl: ^0.18.1
+  
+  dev_dependencies:
+    flutter_test:
+      sdk: flutter
+    flutter_lints: ^4.0.0
+
   flutter:
-    sdk: flutter
-  cupertino_icons: ^1.0.8
-  firebase_core: ^3.7.0
-  firebase_auth: ^5.3.2
-  google_sign_in: ^6.1.5
-  cloud_firestore: ^5.4.5
-  fl_chart: 0.69.0
-  google_fonts: ^6.1.0
-  flutter_staggered_grid_view: ^0.7.0
-  cached_network_image: ^3.3.0
-#  shared_preferences: ^2.0.0
-  url_launcher: ^6.2.5
-  lottie: ^2.6.0
-  geolocator: ^8.0.0
-  permission_handler: ^11.0.0
-  shared_preferences: ^2.2.2
-  path_provider: ^2.0.15
-  intl: ^0.18.1
-  country_picker: ^2.0.20
+    uses-material-design: true
 
-
-dev_dependencies:
-  flutter_test:
-    sdk: flutter
-  flutter_lints: ^4.0.0
-
-flutter:
-  uses-material-design: true
-
-  assets:
-    - assets/
-    - assets/images/homepage.png
-    - assets/images/intro_img.png
-    - assets/images/male_avatar.jpg
-    - assets/images/female_avatar.jpg
-    - assets/images/pattern.jpg
-#    - assets/images/bloom.jpg
-#    - assets/images/bird.jpg
-    - assets/images/flower2.jpg
-    - assets/animation.json
-    - assets/logo3.png
-    - assets/logo4.png
-    - assets/images/doctor1.jpg
-    - assets/images/doctor2.jpg
-    - assets/images/visa.png
-    - assets/images/paypal.png
-    - assets/images/credit.png
-    - assets/images/credit2.jpg
-    - assets/images/paypal2.png
-    - assets/images/visa2.png
-  fonts:
-    - family: Sora
-      fonts:
-        - asset: assets/fonts/Sora-VariableFont_wght.ttf
+    assets:
+      - assets/images/homepage.png
+      - assets/images/intro_img.png
+      - assets/images/male_avatar.jpg
+      - assets/images/female_avatar.jpg
+      - assets/images/pattern.jpg
+      - assets/images/flower2.jpg
+      - assets/images/Google.png
+      - assets/images/credit-card.png
+      - assets/images/visacard.png
+      - assets/animation.json
+      - assets/logo3.png
+      - assets/logo4.png
+      - assets/images/doctor1.jpg
+      - assets/images/doctor2.jpg
+    fonts:
+      - family: Sora
+        fonts:
+          - asset: assets/fonts/Sora-VariableFont_wght.ttf
+  dependency_overrides:
+    geolocator_android: ^4.4.0

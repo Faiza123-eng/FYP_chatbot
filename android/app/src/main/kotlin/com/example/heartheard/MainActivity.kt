@@ -1,5 +1,8 @@
 package com.example.heartheard
 
-import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.android.FlutterFragmentActivity
 
-class MainActivity: FlutterActivity()
+class MainActivity: FlutterFragmentActivity() {
+    // No need to override configureFlutterEngine manually
+    // Flutter will handle plugin registration automatically
+}

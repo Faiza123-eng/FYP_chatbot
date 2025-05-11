@@ -1,0 +1,2 @@
+C:/Users/PMLS/StudioProjects/heartheard/android/app/.cxx/Debug/8l2pe3d7/x86_64/CMakeFiles/edit_cache.dir
+C:/Users/PMLS/StudioProjects/heartheard/android/app/.cxx/Debug/8l2pe3d7/x86_64/CMakeFiles/rebuild_cache.dir

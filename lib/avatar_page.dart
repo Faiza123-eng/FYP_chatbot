@@ -1,5 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:heartheard/HomeScreen.dart';
+import 'package:http/http.dart' as http;
+import 'dart:convert';
+import 'dart:async';
+import 'dart:math';
+import 'package:uuid/uuid.dart'; // Add this import
+import 'package:shared_preferences/shared_preferences.dart';
 
 class AvatarPage extends StatefulWidget {
   const AvatarPage({super.key});
@@ -12,9 +18,45 @@ class AvatarPageState extends State<AvatarPage> {
   bool is3DMode = false;
   String selectedAvatar = 'default';
   List<String> chatMessages = [];
+  bool isTyping = false;
+  bool isConnecting = false;
+  final TextEditingController _messageController = TextEditingController();
+  final TextEditingController _apiUrlController = TextEditingController();
+
+  // API URL with a default value
+  String apiUrl = "https://heartheard-chatbot.hf.space/chat";
+
+  // For session tracking - generate random UUID instead of timestamp
+  final String sessionId = const Uuid().v4();
 
   final Color green = const Color(0xFF1B5E3A);
   final Color blue = const Color(0xFF4A90E2);
+
+  @override
+  void initState() {
+    super.initState();
+    // Add initial welcome message
+    addChatMessage("Hello! I'm here to support you. What's on your mind today?", false);
+    // Load saved API URL if available
+    _loadApiUrl();
+    // Debug print the session ID
+    print("Generated session ID: $sessionId");
+  }
+
+  // Load saved API URL from SharedPreferences
+  Future<void> _loadApiUrl() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      apiUrl = prefs.getString('apiUrl') ?? apiUrl;
+      _apiUrlController.text = apiUrl.replaceAll('/chat', '');
+    });
+  }
+
+  // Save API URL to SharedPreferences
+  Future<void> _saveApiUrl(String url) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('apiUrl', url);
+  }
 
   void selectAvatar(String avatar) {
     setState(() {
@@ -22,10 +64,95 @@ class AvatarPageState extends State<AvatarPage> {
     });
   }
 
-  void addChatMessage(String message) {
+  void addChatMessage(String message, bool isFromUser) {
     setState(() {
-      chatMessages.insert(0, message); // latest on top
+      // Add the message with a flag indicating if it's from the user or bot
+      chatMessages.insert(0, isFromUser ? "You: $message" : "Bot: $message");
     });
+  }
+
+  // Function to update API URL
+  void _updateApiUrl() {
+    String baseUrl = _apiUrlController.text.trim();
+    // Ensure URL ends with /chat
+    if (!baseUrl.endsWith('/chat')) {
+      if (!baseUrl.endsWith('/')) {
+        baseUrl = '$baseUrl/';
+      }
+      baseUrl = '${baseUrl}chat';
+    }
+
+    setState(() {
+      apiUrl = baseUrl;
+    });
+    _saveApiUrl(apiUrl);
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('API URL updated to: $apiUrl')),
+    );
+  }
+
+  // Function to check connection and send message to the therapy chatbot API
+  Future<void> sendMessageToAPI(String message) async {
+    setState(() {
+      isTyping = true;
+      isConnecting = true;
+    });
+
+    try {
+      // Print for debugging
+      print("Sending request to: $apiUrl");
+      print("Using session ID: $sessionId");
+
+      final response = await http.post(
+        Uri.parse(apiUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'Access-Control-Allow-Origin': '*',
+        },
+        body: jsonEncode({
+          'message': message,
+          'session_id': sessionId
+        }),
+      ).timeout(const Duration(seconds: 60)); // Set timeout to 60 seconds as model inference can be slow
+
+      print("Response status code: ${response.statusCode}");
+      print("Response body: ${response.body}");
+
+      if (response.statusCode == 200) {
+        final responseData = jsonDecode(response.body);
+        final botResponse = responseData['response'];
+
+        // Add bot response to chat
+        addChatMessage(botResponse, false);
+      } else {
+        // Handle error
+        addChatMessage("Sorry, I'm having trouble responding right now (Status: ${response.statusCode}).", false);
+      }
+    } catch (e) {
+      // Handle network or timeout errors
+      print("Error occurred: $e");
+      addChatMessage("Connection issue. Please check your internet and try again. Error: ${e.toString().substring(0, min(e.toString().length, 100))}", false);
+    } finally {
+      setState(() {
+        isTyping = false;
+        isConnecting = false;
+      });
+    }
+  }
+
+  // Helper function for min (to avoid errors with string truncation)
+  int min(int a, int b) {
+    return a < b ? a : b;
+  }
+
+  // Send message and clear text field
+  void handleSendMessage() {
+    final message = _messageController.text.trim();
+    if (message.isNotEmpty) {
+      addChatMessage(message, true);
+      _messageController.clear();
+      sendMessageToAPI(message);
+    }
   }
 
   LinearGradient get gradient => LinearGradient(
@@ -38,6 +165,43 @@ class AvatarPageState extends State<AvatarPage> {
     gradient: gradient,
     borderRadius: BorderRadius.circular(30),
   );
+
+  void _showApiUrlDialog() {
+    showDialog(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text("Update API URL"),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text("Enter your ngrok URL (without '/chat'):",
+                  style: TextStyle(fontSize: 14)),
+              TextField(
+                controller: _apiUrlController,
+                decoration: InputDecoration(
+                  hintText: "https://f521-35-229-120-236.ngrok-free.app",
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text("Cancel"),
+            ),
+            TextButton(
+              onPressed: () {
+                _updateApiUrl();
+                Navigator.pop(context);
+              },
+              child: Text("Update"),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -172,20 +336,57 @@ class AvatarPageState extends State<AvatarPage> {
 
                 // Chat List
                 SizedBox(
-                  height: 150,
+                  height: 200, // Made taller for better visibility
                   child: ListView.builder(
-                    itemCount: chatMessages.length,
+                    itemCount: chatMessages.length + (isTyping ? 1 : 0),
                     reverse: true,
                     padding: const EdgeInsets.symmetric(horizontal: 8),
                     itemBuilder: (context, index) {
+                      // Show typing indicator
+                      if (isTyping && index == 0) {
+                        return Container(
+                          margin: const EdgeInsets.symmetric(vertical: 4),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF0F4F8),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Row(
+                            children: [
+                              Text(isConnecting ? "Connecting to server..." : "Bot is typing",
+                                  style: TextStyle(color: green, fontWeight: FontWeight.bold)),
+                              const SizedBox(width: 8),
+                              _buildTypingIndicator(),
+                            ],
+                          ),
+                        );
+                      }
+
+                      // Adjust index if typing indicator is showing
+                      final messageIndex = isTyping ? index - 1 : index;
+                      if (messageIndex < 0) return null;
+
+                      final message = chatMessages[messageIndex];
+                      final isUserMessage = message.startsWith("You:");
+
                       return Container(
                         margin: const EdgeInsets.symmetric(vertical: 4),
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF0F4F8),
+                          color: isUserMessage ? const Color(0xFFE3F2FD) : const Color(0xFFF0F4F8),
                           borderRadius: BorderRadius.circular(10),
+                          border: Border.all(
+                            color: isUserMessage ? blue.withOpacity(0.3) : green.withOpacity(0.3),
+                            width: 1,
+                          ),
                         ),
-                        child: Text(chatMessages[index]),
+                        child: Text(
+                          message,
+                          style: TextStyle(
+                            color: isUserMessage ? blue : green,
+                            fontWeight: isUserMessage ? FontWeight.normal : FontWeight.bold,
+                          ),
+                        ),
                       );
                     },
                   ),
@@ -194,71 +395,109 @@ class AvatarPageState extends State<AvatarPage> {
                 const SizedBox(height: 5),
 
                 // Buttons
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 140,
-                        height: 50,
-                        decoration: gradientButton,
-                        child: ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    // Left side buttons
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 140,
+                          height: 40,
+                          decoration: gradientButton,
+                          child: ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
                             ),
-                          ),
-                          child: const Text(
-                            "View Doctors",
-                            style: TextStyle(
-                              fontFamily: 'Sora',
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: 120,
-                        height: 50,
-                        decoration: gradientButton,
-                        child: ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                          child: const Text(
-                            "View Plan",
-                            style: TextStyle(
-                              fontFamily: 'Sora',
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
+                            child: const Text(
+                              "View Doctors",
+                              style: TextStyle(
+                                fontFamily: 'Sora',
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
                         ),
+                        const SizedBox(height: 8),
+                        Container(
+                          width: 120,
+                          height: 40,
+                          decoration: gradientButton,
+                          child: ElevatedButton(
+                            onPressed: () {},
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.transparent,
+                              shadowColor: Colors.transparent,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                            ),
+                            child: const Text(
+                              "View Plan",
+                              style: TextStyle(
+                                fontFamily: 'Sora',
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+
+                    // Update API button on right side
+                    Container(
+                      width: 110,
+                      height: 40,
+                      decoration: gradientButton,
+                      child: ElevatedButton(
+                        onPressed: _showApiUrlDialog,
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Colors.transparent,
+                          shadowColor: Colors.transparent,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(30),
+                          ),
+                        ),
+                        child: const Text(
+                          "Update API",
+                          style: TextStyle(
+                            fontFamily: 'Sora',
+                            color: Colors.white,
+                            fontWeight: FontWeight.bold,
+                            fontSize: 12,
+                          ),
+                        ),
                       ),
-                    ],
-                  ),
+                    ),
+                  ],
                 ),
 
                 const SizedBox(height: 8),
+
+                // API Status info
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4.0),
+                  child: Text(
+                    "Server URL: $apiUrl | Session ID: $sessionId", // Added session ID display
+                    style: TextStyle(fontSize: 10, color: Colors.grey),
+                  ),
+                ),
 
                 // Chat Input
                 Row(
                   children: [
                     Expanded(
                       child: TextField(
+                        controller: _messageController,
                         cursorColor: green,
-                        onSubmitted: addChatMessage,
                         decoration: InputDecoration(
                           hintText: "How you feeling?...",
                           filled: true,
@@ -271,6 +510,11 @@ class AvatarPageState extends State<AvatarPage> {
                       ),
                     ),
                     const SizedBox(width: 8),
+                    IconButton(
+                      icon: const Icon(Icons.send),
+                      onPressed: handleSendMessage,
+                      color: blue,
+                    ),
                     IconButton(
                       icon: const Icon(Icons.mic),
                       onPressed: () {},
@@ -287,6 +531,35 @@ class AvatarPageState extends State<AvatarPage> {
     );
   }
 
+  // Typing indicator animation
+  Widget _buildTypingIndicator() {
+    return Row(
+      children: List.generate(
+        3,
+            (index) => Container(
+          width: 8,
+          height: 8,
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          decoration: BoxDecoration(
+            color: green,
+            shape: BoxShape.circle,
+          ),
+          child: TweenAnimationBuilder(
+            tween: Tween(begin: 0.0, end: 1.0),
+            duration: Duration(milliseconds: 600 + (index * 200)),
+            builder: (context, value, child) {
+              return Transform.translate(
+                offset: Offset(0, -3 * (value as double)),
+                child: child,
+              );
+            },
+            child: Container(),
+          ),
+        ),
+      ),
+    );
+  }
+
   void _showAvatarSelectionDialog() {
     showDialog(
       context: context,
@@ -297,6 +570,7 @@ class AvatarPageState extends State<AvatarPage> {
             mainAxisAlignment: MainAxisAlignment.spaceEvenly,
             children: [
               Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   GestureDetector(
                     onTap: () {
@@ -313,6 +587,7 @@ class AvatarPageState extends State<AvatarPage> {
                 ],
               ),
               Column(
+                mainAxisSize: MainAxisSize.min,
                 children: [
                   GestureDetector(
                     onTap: () {

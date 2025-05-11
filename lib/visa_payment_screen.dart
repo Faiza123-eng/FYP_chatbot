@@ -1,35 +1,179 @@
-import 'package:flutter/material.dart';
 
-class VisaPaymentScreen extends StatelessWidget {
+import 'package:flutter/material.dart';
+import 'package:flutter_stripe/flutter_stripe.dart';
+import 'package:cloud_functions/cloud_functions.dart';
+import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+
+class VisaPaymentScreen extends StatefulWidget {
   final String name;
   final String email;
+  final double amount;
 
-  const VisaPaymentScreen({super.key, required this.name, required this.email});
+  const VisaPaymentScreen({
+    super.key,
+    required this.name,
+    required this.email,
+    required this.amount
+  });
+
+  @override
+  State<VisaPaymentScreen> createState() => _VisaPaymentScreenState();
+}
+
+class _VisaPaymentScreenState extends State<VisaPaymentScreen> {
+  final cardController = CardEditController();
+  bool _isLoading = false;
+  String? _errorMessage;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Visa Payment'), backgroundColor: const Color(0xFF43A047)),
+      appBar: AppBar(
+        title: const Text('Visa Payment'),
+        backgroundColor: const Color(0xFF43A047),
+        foregroundColor: Colors.white,
+      ),
       body: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('Paying as $name\nEmail: $email', textAlign: TextAlign.center),
-            const SizedBox(height: 20),
-            const TextField(decoration: InputDecoration(labelText: 'Card Number')),
-            const SizedBox(height: 12),
-            const TextField(decoration: InputDecoration(labelText: 'Expiry Date')),
-            const SizedBox(height: 12),
-            const TextField(decoration: InputDecoration(labelText: 'CVV')),
-            const SizedBox(height: 20),
+            Text(
+              'Paying as ${widget.name}\nEmail: ${widget.email}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 16),
+            ),
+            const SizedBox(height: 10),
+            Text(
+              'Amount: \$${widget.amount.toStringAsFixed(2)}',
+              textAlign: TextAlign.center,
+              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+            ),
+            const SizedBox(height: 30),
+
+            // Stripe Card Input
+            CardField(
+              controller: cardController,
+              decoration: const InputDecoration(
+                border: OutlineInputBorder(),
+                labelText: 'Card details',
+              ),
+              onCardChanged: (card) {
+                setState(() {
+                  _errorMessage = null;
+                });
+              },
+            ),
+
+            if (_errorMessage != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 16),
+                child: Text(
+                  _errorMessage!,
+                  style: const TextStyle(color: Colors.red),
+                ),
+              ),
+
+            const SizedBox(height: 32),
+
             ElevatedButton(
-              onPressed: () {},
-              style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF43A047)),
-              child: const Text('Pay Now'),
+              onPressed: _isLoading ? null : _handlePayment,
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF43A047),
+                padding: const EdgeInsets.symmetric(vertical: 16),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+              ),
+              child: _isLoading
+                  ? const SizedBox(
+                height: 20,
+                width: 20,
+                child: CircularProgressIndicator(color: Colors.white),
+              )
+                  : const Text(
+                'Pay Now',
+                style: TextStyle(fontSize: 16, color: Colors.white),
+              ),
             )
           ],
         ),
       ),
     );
+  }
+
+  Future<void> _handlePayment() async {
+    // Check if card details are valid
+    if (cardController.complete == false) {
+      setState(() {
+        _errorMessage = 'Please enter complete card details';
+      });
+      return;
+    }
+
+    setState(() {
+      _isLoading = true;
+      _errorMessage = null;
+    });
+
+    try {
+      // 1. Create payment intent on the server
+      final functions = FirebaseFunctions.instance;
+      final result = await functions
+          .httpsCallable('createPaymentIntent')
+          .call({
+        'amount': widget.amount,
+        'currency': 'usd',
+      });
+
+      final clientSecret = result.data['clientSecret'];
+
+      // 2. Confirm the payment with the card details
+      final paymentIntent = await Stripe.instance.confirmPayment(
+        paymentIntentClientSecret: clientSecret,
+        data: PaymentMethodParams.card(
+          paymentMethodData: PaymentMethodData(
+            billingDetails: BillingDetails(
+              name: widget.name,
+              email: widget.email,
+            ),
+          ),
+        ),
+      );
+
+      if (paymentIntent.status == PaymentIntentsStatus.Succeeded) {
+        // 3. Record the subscription in Firestore
+        final userId = FirebaseAuth.instance.currentUser?.uid ?? widget.email;
+
+        await functions.httpsCallable('recordSubscription').call({
+          'userId': userId,
+          'email': widget.email,
+          'plan': 'monthly',
+          'amount': widget.amount,
+          'paymentMethod': 'visa',
+        });
+
+        if (!mounted) return;
+
+        // Show success message and navigate back
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Payment successful!')),
+        );
+
+        // Navigate back to previous screen
+        Navigator.pop(context);
+      }
+    } catch (e) {
+      setState(() {
+        _errorMessage = 'Payment failed: ${e.toString()}';
+      });
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
   }
 }
