@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:heartheard/HomeScreen.dart';
+import 'package:flutter_tts/flutter_tts.dart';
+import 'package:speech_to_text/speech_to_text.dart' as stt;
 import 'package:http/http.dart' as http;
 import 'dart:convert';
 import 'dart:async';
 import 'dart:math';
-import 'package:uuid/uuid.dart'; // Add this import
+import 'package:uuid/uuid.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AvatarPage extends StatefulWidget {
@@ -14,7 +16,7 @@ class AvatarPage extends StatefulWidget {
   AvatarPageState createState() => AvatarPageState();
 }
 
-class AvatarPageState extends State<AvatarPage> {
+class AvatarPageState extends State<AvatarPage> with SingleTickerProviderStateMixin {
   bool is3DMode = false;
   String selectedAvatar = 'default';
   List<String> chatMessages = [];
@@ -24,7 +26,7 @@ class AvatarPageState extends State<AvatarPage> {
   final TextEditingController _apiUrlController = TextEditingController();
 
   // API URL with a default value
-  String apiUrl = "https://heartheard-chatbot.hf.space/chat";
+  String apiUrl = "https://ef9d-35-221-52-132.ngrok-free.app/chat";
 
   // For session tracking - generate random UUID instead of timestamp
   final String sessionId = const Uuid().v4();
@@ -32,15 +34,67 @@ class AvatarPageState extends State<AvatarPage> {
   final Color green = const Color(0xFF1B5E3A);
   final Color blue = const Color(0xFF4A90E2);
 
+  // Speech to text and text to speech variables
+  late stt.SpeechToText _speech;
+  bool _isListening = false;
+  String _transcribedText = '';
+  bool shouldReadAloud = false;
+  final FlutterTts flutterTts = FlutterTts();
+
+  // Added animation controller for avatar
+  late AnimationController _animationController;
+  late Animation<double> _animation;
+
   @override
   void initState() {
     super.initState();
+    _speech = stt.SpeechToText();
+
     // Add initial welcome message
     addChatMessage("Hello! I'm here to support you. What's on your mind today?", false);
+
     // Load saved API URL if available
     _loadApiUrl();
+
     // Debug print the session ID
     print("Generated session ID: $sessionId");
+
+    // Initialize TTS
+    _initTts();
+
+    // Initialize animation for avatar
+    _animationController = AnimationController(
+      duration: const Duration(seconds: 2),
+      vsync: this,
+    );
+
+    _animation = Tween<double>(begin: 0.95, end: 1.05).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOut,
+      ),
+    )..addListener(() {
+      setState(() {});
+    });
+
+    _animationController.repeat(reverse: true);
+  }
+
+  Future<void> _initTts() async {
+    await flutterTts.setLanguage("en-US");
+    await flutterTts.setPitch(1.0);
+    await flutterTts.setSpeechRate(0.5);
+  }
+
+  @override
+  void dispose() {
+    _animationController.dispose();
+    flutterTts.stop();
+
+    // End the conversation when leaving the page
+    endConversation();
+
+    super.dispose();
   }
 
   // Load saved API URL from SharedPreferences
@@ -69,6 +123,12 @@ class AvatarPageState extends State<AvatarPage> {
       // Add the message with a flag indicating if it's from the user or bot
       chatMessages.insert(0, isFromUser ? "You: $message" : "Bot: $message");
     });
+
+    // If this is a bot message and read aloud is enabled, speak it
+    if (!isFromUser && shouldReadAloud) {
+      flutterTts.speak(message);
+      shouldReadAloud = false;
+    }
   }
 
   // Function to update API URL
@@ -91,52 +151,123 @@ class AvatarPageState extends State<AvatarPage> {
     );
   }
 
-  // Function to check connection and send message to the therapy chatbot API
-  Future<void> sendMessageToAPI(String message) async {
+  // Updated speech to text functionality
+  void _listen() async {
+    if (!_isListening) {
+      bool available = await _speech.initialize();
+      if (available) {
+        setState(() => _isListening = true);
+        _speech.listen(
+          onResult: (result) {
+            setState(() {
+              _transcribedText = result.recognizedWords;
+              _messageController.text = _transcribedText;
+            });
+
+            // When speech is confidently recognized, stop listening and send message
+            if (result.finalResult && _transcribedText.isNotEmpty) {
+              _speech.stop();
+              setState(() => _isListening = false);
+              shouldReadAloud = true; // Enable reading the response aloud
+              sendMessage(_transcribedText);
+            }
+          },
+        );
+      }
+    } else {
+      _speech.stop();
+      setState(() => _isListening = false);
+      if (_transcribedText.isNotEmpty) {
+        shouldReadAloud = true; // Enable reading the response aloud
+        sendMessage(_transcribedText);
+      }
+    }
+  }
+
+  // Updated function to send message to the therapy chatbot API
+  // Fixed sendMessage function to properly handle content type headers
+  Future<void> sendMessage(String message) async {
     setState(() {
       isTyping = true;
-      isConnecting = true;
     });
 
-    try {
-      // Print for debugging
-      print("Sending request to: $apiUrl");
-      print("Using session ID: $sessionId");
+    // Add user message to chat
+    addChatMessage(message, true);
 
+    // Clear text field after sending
+    _messageController.clear();
+
+    try {
+      // Create the request body as a JSON string first
+      final String jsonBody = json.encode({
+        "message": message,
+        "user_id": "user123", // Replace with actual user ID if available
+        "session_id": sessionId,
+        "is_final": false
+      });
+
+      // Make the HTTP POST request
       final response = await http.post(
         Uri.parse(apiUrl),
         headers: {
           'Content-Type': 'application/json',
-          'Access-Control-Allow-Origin': '*',
+          'Accept': 'application/json',
         },
-        body: jsonEncode({
-          'message': message,
-          'session_id': sessionId
-        }),
-      ).timeout(const Duration(seconds: 60)); // Set timeout to 60 seconds as model inference can be slow
-
-      print("Response status code: ${response.statusCode}");
-      print("Response body: ${response.body}");
+        body: jsonBody,
+      );
 
       if (response.statusCode == 200) {
-        final responseData = jsonDecode(response.body);
-        final botResponse = responseData['response'];
+        final data = jsonDecode(response.body);
+        final botResponse = data['response'];
 
         // Add bot response to chat
         addChatMessage(botResponse, false);
+
+        // Read response aloud if enabled
+        if (shouldReadAloud) {
+          await flutterTts.speak(botResponse);
+        }
       } else {
-        // Handle error
-        addChatMessage("Sorry, I'm having trouble responding right now (Status: ${response.statusCode}).", false);
+        print('Failed to get response: ${response.statusCode}');
+        print('Response body: ${response.body}');
+        addChatMessage("Sorry, I'm having trouble connecting right now. Please try again later.", false);
       }
     } catch (e) {
-      // Handle network or timeout errors
-      print("Error occurred: $e");
-      addChatMessage("Connection issue. Please check your internet and try again. Error: ${e.toString().substring(0, min(e.toString().length, 100))}", false);
+      print('Error connecting to API: $e');
+      addChatMessage("Network error. Please check your connection and try again.", false);
     } finally {
       setState(() {
         isTyping = false;
-        isConnecting = false;
       });
+    }
+  }
+  // For ending the conversation
+  Future<void> endConversation() async {
+    try {
+      // Final message to mark end of session
+      final Map<String, dynamic> requestBody = {
+        "message": "End session",
+        "user_id": "user123", // Replace with actual user ID
+        "session_id": sessionId,
+        "is_final": true
+      };
+      final response = await http.post(
+        Uri.parse(apiUrl),
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'application/json',
+        },
+        body: jsonEncode(requestBody),
+      );
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        if (data.containsKey('summary')) {
+          print('Session summary: ${data['summary']}');
+          // You could display this summary to the user if desired
+        }
+      }
+    } catch (e) {
+      print('Error ending conversation: $e');
     }
   }
 
@@ -149,9 +280,8 @@ class AvatarPageState extends State<AvatarPage> {
   void handleSendMessage() {
     final message = _messageController.text.trim();
     if (message.isNotEmpty) {
-      addChatMessage(message, true);
       _messageController.clear();
-      sendMessageToAPI(message);
+      sendMessage(message);
     }
   }
 
@@ -203,6 +333,84 @@ class AvatarPageState extends State<AvatarPage> {
     );
   }
 
+  // New method for 3D-like effect using Transform
+  Widget _buildAvatar() {
+    if (is3DMode) {
+      // Use Transform for a pseudo-3D effect
+      return Transform(
+        alignment: Alignment.center,
+        transform: Matrix4.identity()
+          ..setEntry(3, 2, 0.001) // perspective
+          ..rotateY(0.1 * _animation.value)
+          ..scale(_animation.value),
+        child: _getAvatarImage(),
+      );
+    } else {
+      return _getAvatarImage();
+    }
+  }
+
+  // Helper method to get the appropriate avatar image
+  Widget _getAvatarImage() {
+    return Container(
+      width: 200,
+      height: 200,
+      decoration: BoxDecoration(
+        color: const Color(0xFFF0F4F8),
+        shape: BoxShape.circle,
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black12.withOpacity(0.2),
+            blurRadius: 10,
+            spreadRadius: 2,
+          ),
+        ],
+        image: (selectedAvatar == 'male' || selectedAvatar == 'female')
+            ? DecorationImage(
+          image: AssetImage(
+            selectedAvatar == 'male'
+                ? 'assets/images/male_avatar.jpg'
+                : 'assets/images/female_avatar.jpg',
+          ),
+          fit: BoxFit.contain,
+        )
+            : null,
+      ),
+      child: (selectedAvatar != 'male' && selectedAvatar != 'female')
+          ? Icon(Icons.person, size: 80, color: blue)
+          : null,
+    );
+  }
+
+  // Typing indicator animation
+  Widget _buildTypingIndicator() {
+    return Row(
+      children: List.generate(
+        3,
+            (index) => Container(
+          width: 8,
+          height: 8,
+          margin: const EdgeInsets.symmetric(horizontal: 2),
+          decoration: BoxDecoration(
+            color: green,
+            shape: BoxShape.circle,
+          ),
+          child: TweenAnimationBuilder(
+            tween: Tween(begin: 0.0, end: 1.0),
+            duration: Duration(milliseconds: 600 + (index * 200)),
+            builder: (context, value, child) {
+              return Transform.translate(
+                offset: Offset(0, -3 * (value as double)),
+                child: child,
+              );
+            },
+            child: Container(),
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -234,11 +442,14 @@ class AvatarPageState extends State<AvatarPage> {
                     IconButton(
                       icon: Icon(Icons.arrow_back, color: green),
                       onPressed: () {
-                        Navigator.pushAndRemoveUntil(
-                          context,
-                          MaterialPageRoute(builder: (context) => HomeScreen()),
-                              (Route<dynamic> route) => false, // removes all previous routes
-                        );
+                        // End conversation before navigating away
+                        endConversation().then((_) {
+                          Navigator.pushAndRemoveUntil(
+                            context,
+                            MaterialPageRoute(builder: (context) => HomeScreen()),
+                                (Route<dynamic> route) => false, // removes all previous routes
+                          );
+                        });
                       },
                     ),
 
@@ -287,37 +498,8 @@ class AvatarPageState extends State<AvatarPage> {
 
                 const SizedBox(height: 20),
 
-                // Avatar Circle
-                Container(
-                  width: 200,
-                  height: 200,
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFF0F4F8),
-                    shape: BoxShape.circle,
-                    boxShadow: [
-                      BoxShadow(
-                        color: Colors.black12.withOpacity(0.2),
-                        blurRadius: 10,
-                        spreadRadius: 2,
-                      ),
-                    ],
-                    image: !is3DMode && (selectedAvatar == 'male' || selectedAvatar == 'female')
-                        ? DecorationImage(
-                      image: AssetImage(
-                        selectedAvatar == 'male'
-                            ? 'assets/images/male_avatar.jpg'
-                            : 'assets/images/female_avatar.jpg',
-                      ),
-                      fit: BoxFit.contain,
-                    )
-                        : null,
-                  ),
-                  child: is3DMode
-                      ? Icon(Icons.threed_rotation, size: 80, color: green)
-                      : (selectedAvatar != 'male' && selectedAvatar != 'female')
-                      ? Icon(Icons.person, size: 80, color: blue)
-                      : null,
-                ),
+                // Animated Avatar Circle
+                Center(child: _buildAvatar()),
 
                 const SizedBox(height: 5),
                 const Padding(
@@ -486,7 +668,7 @@ class AvatarPageState extends State<AvatarPage> {
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4.0),
                   child: Text(
-                    "Server URL: $apiUrl | Session ID: $sessionId", // Added session ID display
+                    "Server URL: $apiUrl | Session ID: $sessionId",
                     style: TextStyle(fontSize: 10, color: Colors.grey),
                   ),
                 ),
@@ -499,7 +681,9 @@ class AvatarPageState extends State<AvatarPage> {
                         controller: _messageController,
                         cursorColor: green,
                         decoration: InputDecoration(
-                          hintText: "How you feeling?...",
+                          hintText: _isListening
+                              ? "Listening..."
+                              : "How you feeling?...",
                           filled: true,
                           fillColor: const Color(0xFFF0F4F8),
                           border: OutlineInputBorder(
@@ -516,44 +700,15 @@ class AvatarPageState extends State<AvatarPage> {
                       color: blue,
                     ),
                     IconButton(
-                      icon: const Icon(Icons.mic),
-                      onPressed: () {},
-                      color: blue,
+                      icon: Icon(_isListening ? Icons.mic_off : Icons.mic),
+                      onPressed: _listen,
+                      color: _isListening ? Colors.red : blue,
                     ),
                   ],
                 ),
                 const SizedBox(height: 20),
               ],
             ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  // Typing indicator animation
-  Widget _buildTypingIndicator() {
-    return Row(
-      children: List.generate(
-        3,
-            (index) => Container(
-          width: 8,
-          height: 8,
-          margin: const EdgeInsets.symmetric(horizontal: 2),
-          decoration: BoxDecoration(
-            color: green,
-            shape: BoxShape.circle,
-          ),
-          child: TweenAnimationBuilder(
-            tween: Tween(begin: 0.0, end: 1.0),
-            duration: Duration(milliseconds: 600 + (index * 200)),
-            builder: (context, value, child) {
-              return Transform.translate(
-                offset: Offset(0, -3 * (value as double)),
-                child: child,
-              );
-            },
-            child: Container(),
           ),
         ),
       ),

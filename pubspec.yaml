@@ -11,6 +11,8 @@
   dependencies:
     flutter:
       sdk: flutter
+    speech_to_text: ^7.0.0
+    flutter_tts: ^3.6.3
     cupertino_icons: ^1.0.8
     http: ^1.1.0         # For API calls
     uuid: ^4.5.1
@@ -36,8 +38,8 @@
     shared_preferences: ^2.2.2
     path_provider: ^2.0.15
     intl: ^0.18.1
-    flutter_unity_widget: ^4.0.0
-    image_gallery_saver: ^2.0.3
+#    flutter_unity_widget: ^4.0.0
+#    image_gallery_saver: ^2.0.3
     flutter_staggered_animations: ^1.0.0
     youtube_player_iframe: ^5.2.1
     font_awesome_flutter: ^10.7.0
