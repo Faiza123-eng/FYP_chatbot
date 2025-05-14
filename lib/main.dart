@@ -8,6 +8,9 @@ import 'package:heartheard/login.dart';
 import 'package:heartheard/subscription_screen.dart';
 import 'HomeScreen.dart';
 import 'package:cloud_functions/cloud_functions.dart';
+import 'package:provider/provider.dart';
+import 'favorites_provider.dart';
+
 
 // Firebase configuration
 const firebaseOptions = FirebaseOptions(
@@ -43,7 +46,13 @@ Future<void> main() async {
     print("Running on web platform - skipping Stripe mobile initialization");
   }
 
-  runApp(const HeartHeardApp());
+  runApp(
+    ChangeNotifierProvider(
+      create: (_) => FavoritesProvider(),
+      child: const HeartHeardApp(),
+    ),
+  );
+  ;
 }
 
 Future<FirebaseApp> initializeFirebase() async {

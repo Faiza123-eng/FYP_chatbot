@@ -262,12 +262,14 @@
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'favorites_provider.dart';
 import 'music.dart';
 import 'games.dart';
 import 'subscription_screen.dart';
+import 'package:provider/provider.dart';
 
 class TherapeuticScreen extends StatelessWidget {
-  const TherapeuticScreen({super.key});
+   TherapeuticScreen({super.key});
 
   final List<Map<String, dynamic>> exercises = const [
     {
@@ -327,6 +329,7 @@ class TherapeuticScreen extends StatelessWidget {
       'icon': Icons.videogame_asset
     },
   ];
+
 
 
   void _launchURL(String url) async {
@@ -488,6 +491,8 @@ class TherapeuticScreen extends StatelessWidget {
                     delegate: SliverChildBuilderDelegate(
                           (context, index) {
                         final exercise = exercises[index];
+                        final favoritesProvider = Provider.of<FavoritesProvider>(context);
+                        final isFavorite = favoritesProvider.isFavorite(exercise);
                         final isMusic = exercise['navigateTo'] == 'music';
                         final isGames = exercise['navigateTo'] == 'games';
 
@@ -538,11 +543,29 @@ class TherapeuticScreen extends StatelessWidget {
                               '${exercise['type']} • ${exercise['duration']}',
                               style: const TextStyle(color: Colors.black54),
                             ),
-                            trailing: Icon(
-                              isMusic || isGames
-                                  ? Icons.arrow_forward_ios
-                                  : Icons.lock_outline,
-                              color: mainGreen,
+                            // trailing: Icon(
+                            //   isMusic || isGames
+                            //       ? Icons.arrow_forward_ios
+                            //       : Icons.lock_outline,
+                            //   color: mainGreen,
+                            // ),
+                            trailing: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                IconButton(
+                                  icon: Icon(
+                                    isFavorite ? Icons.favorite : Icons.favorite_border,
+                                    color: isFavorite ? Colors.red : mainGreen,
+                                  ),
+                                  onPressed: () {
+                                    favoritesProvider.toggleFavorite(exercise);
+                                  },
+                                ),
+                                Icon(
+                                  isMusic || isGames ? Icons.arrow_forward_ios : Icons.lock_outline,
+                                  color: mainGreen,
+                                ),
+                              ],
                             ),
                           ),
                         );

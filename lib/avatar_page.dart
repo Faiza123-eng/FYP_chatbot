@@ -765,3 +765,8 @@ class AvatarPageState extends State<AvatarPage> with SingleTickerProviderStateMi
     );
   }
 }
+
+
+
+
+
