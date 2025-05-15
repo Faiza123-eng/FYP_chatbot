@@ -6,6 +6,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
+import 'breathing_exercise_modal.dart';
+import 'quote_modal.dart';
+import 'Gratitude_Modal.dart';
 import 'therapeutic_screen.dart';
 import 'SearchPage.dart';
 import 'report_screen.dart';
@@ -33,6 +36,7 @@ class _HomeScreenState extends State<HomeScreen> {
   bool _hasLoggedToday = false;
   int _selectedIndex = 0;
   String? _userName;
+  String? _userEmail;
 
   Map<String, dynamic> _answers = {
     'emojiMood': null,
@@ -45,19 +49,18 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _fetchUserName();
+    _fetchUserData();
     _checkMoodLogStatus();
   }
 
-  Future<void> _fetchUserName() async {
+  Future<void> _fetchUserData() async {
     final user = FirebaseAuth.instance.currentUser;
     if (user != null) {
       final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
-      if (doc.exists) {
-        setState(() {
-          _userName = doc.data()?['name'] ?? 'User';
-        });
-      }
+      setState(() {
+        _userName = doc.data()?['name'] ?? 'User';
+        _userEmail = user.email ?? 'Email@example.com';
+      });
     }
   }
 
@@ -292,24 +295,60 @@ class _HomeScreenState extends State<HomeScreen> {
                   gradient: LinearGradient(
                     colors: [Color(0xFFA8D5BA), Color(0xFF1D5F3B)],
                   ),
-                ),
-                accountName: Text(_userName ?? 'User',
-                    style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white)),
-                accountEmail: const Text('Email@example.com',
-                    style: TextStyle(color: Colors.black87)),
-                currentAccountPicture: const CircleAvatar(
-                  backgroundColor: Colors.white,
-                  child: Icon(Icons.person, size: 40, color: Color(0xFF4B9B6E)),
-                ),
+               ),
+               accountName: Text(
+                 _userName ?? 'User',
+                 style: const TextStyle(
+                   fontSize: 20,
+                   fontWeight: FontWeight.bold,
+                   color: Colors.white,
+                 ),
+               ),
+               accountEmail: Text(
+                 _userEmail ?? 'Email@example.com',
+                 style: const TextStyle(color: Colors.black87),
+               ),
+               currentAccountPicture: const CircleAvatar(
+                 backgroundColor: Colors.white,
+                 child: Icon(Icons.person, size: 40, color: Color(0xFF4B9B6E)),
+               ),
               ),
               _buildDrawerItem(Icons.person, 'View Profile', context),
               _buildDrawerItem(Icons.bar_chart, 'View Report', context),
-              _buildDrawerItem(Icons.mood, 'Mood Check-in', context),
-              _buildDrawerItem(Icons.announcement, 'Announcements', context),
-              _buildDrawerItem(Icons.help, 'Help', context),
+              ListTile(
+                leading: const Icon(Icons.favorite, color: Color(0xFF1D5F3B)),
+                title: const Text('Gratitude Journal'),
+                onTap: () {
+                  Navigator.pop(context); // Close drawer first
+                  showDialog(
+                    context: context,
+                    builder: (context) =>  GratitudeModal(),
+                  );
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.format_quote, color: Color(0xFF1D5F3B)),
+                title: const Text('Quote of the Day'),
+                onTap: () {
+                  Navigator.of(context).pop(); // Close the drawer first
+                  showDialog(
+                    context: context,
+                    builder: (_) => QuoteModal(),
+                  );
+                },
+              ),
+
+              ListTile(
+                leading: const Icon(Icons.air, color: Color(0xFF1D5F3B)),
+                title: const Text('Breathe'),
+                onTap: () {
+                  Navigator.of(context).pop(); // Close the drawer first
+                  showDialog(
+                    context: context,
+                    builder: (_) => BreathingExerciseModal(),
+                  );
+                },
+              ),
               const Divider(color: Colors.black54),
               _buildDrawerItem(Icons.logout, 'Logout', context),
             ],
@@ -547,7 +586,7 @@ class _HomeScreenState extends State<HomeScreen> {
             endIndent: 16.0,
           ),
           const SizedBox(height: 24),
-          _buildSectionCard(
+    _buildSectionCard(
             icon: Icons.spa,
             title: 'Therapeutic Activities',
             subtitle: 'Yoga, meditation, mindfulness...',
