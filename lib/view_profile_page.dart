@@ -2,7 +2,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'edit_personal_info_page.dart';
+import 'edit_personal_info_page.dart'; // Keeping the import as it exists
 import 'faq_screen.dart'; // Make sure this import points to your FAQScreen file
 import 'login.dart'; // Import your LoginPage
 
@@ -82,6 +82,20 @@ class _ProfileScreenState extends State<ViewProfilePage> {
     );
   }
 
+  Widget _listTile(IconData icon, String title) {
+    return ListTile(
+      leading: Icon(icon, color: Colors.grey.shade600),
+      title: Text(title),
+      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+      onTap: () {
+        // Show a message when the tile is tapped
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('$title clicked')),
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -138,11 +152,11 @@ class _ProfileScreenState extends State<ViewProfilePage> {
                   ),
                   const SizedBox(height: 10),
                   // Row(
-                    // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    // children: [
-                    //   _infoBox('180cm', 'Height'),
-                    //   _infoBox('65kg', 'Weight'),
-                    //   _infoBox('22y', 'Age'),
+                  // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                  // children: [
+                  //   _infoBox('180cm', 'Height'),
+                  //   _infoBox('65kg', 'Weight'),
+                  //   _infoBox('22y', 'Age'),
                   //   ],
                   // )
                 ],
@@ -231,3 +245,4 @@ class _ProfileScreenState extends State<ViewProfilePage> {
       ),
     );
   }
+}
