@@ -14,8 +14,10 @@ class AvatarPage extends StatefulWidget {
 }
 
 class AvatarPageState extends State<AvatarPage> {
-  static const String API_KEY = 'AIzaSyCmK9rG9HjQC4IXia7WDysmSwjCv3b4GuI';
-
+  static const String API_KEY = 'AIzaSyAvoJ7vK5LgtsyxekAAiHDqDVSZZaVn1dE';
+// AIzaSyDFwzr66r0zpoWw31aPTZoQjcsYMhRncUo
+  //AIzaSyCmK9rG9HjQC4IXia7WDysmSwjCv3b4GuI
+  // AIzaSyAvoJ7vK5LgtsyxekAAiHDqDVSZZaVn1dE
   bool is3DMode = false;
   String selectedAvatar = 'default';
   List<String> chatMessages = [];
@@ -62,6 +64,7 @@ class AvatarPageState extends State<AvatarPage> {
 
         // Uri.parse("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=$API_KEY"),
         Uri.parse("https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-8b:generateContent?key=$API_KEY"),
+
         headers: {
           'Content-Type': 'application/json',
         },
@@ -83,9 +86,15 @@ class AvatarPageState extends State<AvatarPage> {
       final data = jsonDecode(response.body);
       final botText = data["candidates"]?[0]?["content"]?["parts"]?[0]?["text"];
 
+      // if (botText != null) {
+      //   addChatMessage("Bot: $botText");
+      // }
       if (botText != null) {
-        addChatMessage("Bot: $botText");
-      } else {
+        final cleanedText = botText.replaceAll(RegExp(r'\*+'), '').trim();
+        addChatMessage("Bot: $cleanedText");
+      }
+
+      else {
         addChatMessage("Bot: [No response]");
       }
     } catch (e) {
@@ -231,7 +240,17 @@ class AvatarPageState extends State<AvatarPage> {
                   //     ? UnityWidget(
                   //   onUnityCreated: onUnityCreated,
                   // )
-                      ? Icon(Icons.threed_rotation, size: 80, color: green) // 3D placeholder
+                  //     ? Icon(Icons.threed_rotation, size: 80, color: green) // 3D placeholder
+                      ? Container(
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      image: DecorationImage(
+                        image: AssetImage('assets/images/avatarnew.png'), // or use NetworkImage if online
+                        fit: BoxFit.contain,
+
+                      ),
+                    ),
+                  )
                       : Container(
                     decoration: BoxDecoration(
                       color: const Color(0xFFF0F4F8),
@@ -299,61 +318,61 @@ class AvatarPageState extends State<AvatarPage> {
                 const SizedBox(height: 5),
 
                 // Buttons
-                Align(
-                  alignment: Alignment.topLeft,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        width: 140,
-                        height: 50,
-                        decoration: gradientButton,
-                        child: ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                          child: const Text(
-                            "View Doctors",
-                            style: TextStyle(
-                              fontFamily: 'Sora',
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Container(
-                        width: 120,
-                        height: 50,
-                        decoration: gradientButton,
-                        child: ElevatedButton(
-                          onPressed: () {},
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(30),
-                            ),
-                          ),
-                          child: const Text(
-                            "View Plan",
-                            style: TextStyle(
-                              fontFamily: 'Sora',
-                              color: Colors.white,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
+                // Align(
+                //   alignment: Alignment.topLeft,
+                //   child: Column(
+                //     crossAxisAlignment: CrossAxisAlignment.start,
+                //     children: [
+                //       Container(
+                //         width: 140,
+                //         height: 50,
+                //         decoration: gradientButton,
+                //         child: ElevatedButton(
+                //           onPressed: () {},
+                //           style: ElevatedButton.styleFrom(
+                //             backgroundColor: Colors.transparent,
+                //             shadowColor: Colors.transparent,
+                //             shape: RoundedRectangleBorder(
+                //               borderRadius: BorderRadius.circular(30),
+                //             ),
+                //           ),
+                //           child: const Text(
+                //             "View Doctors",
+                //             style: TextStyle(
+                //               fontFamily: 'Sora',
+                //               color: Colors.white,
+                //               fontWeight: FontWeight.bold,
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //       const SizedBox(height: 8),
+                //       Container(
+                //         width: 120,
+                //         height: 50,
+                //         decoration: gradientButton,
+                //         child: ElevatedButton(
+                //           onPressed: () {},
+                //           style: ElevatedButton.styleFrom(
+                //             backgroundColor: Colors.transparent,
+                //             shadowColor: Colors.transparent,
+                //             shape: RoundedRectangleBorder(
+                //               borderRadius: BorderRadius.circular(30),
+                //             ),
+                //           ),
+                //           child: const Text(
+                //             "View Plan",
+                //             style: TextStyle(
+                //               fontFamily: 'Sora',
+                //               color: Colors.white,
+                //               fontWeight: FontWeight.bold,
+                //             ),
+                //           ),
+                //         ),
+                //       ),
+                //     ],
+                //   ),
+                // ),
 
                 const SizedBox(height: 8),
 
