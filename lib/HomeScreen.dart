@@ -51,6 +51,7 @@ class _HomeScreenState extends State<HomeScreen> {
     super.initState();
     _fetchUserData();
     _checkMoodLogStatus();
+    _checkUserDemographics();
   }
 
   Future<void> _fetchUserData() async {
@@ -63,6 +64,26 @@ class _HomeScreenState extends State<HomeScreen> {
       });
     }
   }
+
+  Future<void> _checkUserDemographics() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      final data = doc.data()?['demographics'] ?? {};
+
+      if (data['age'] == null || data['height'] == null || data['weight'] == null) {
+        WidgetsBinding.instance.addPostFrameCallback((_) {
+          showDialog(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => _buildDemographicsDialog(context),
+          );
+        });
+      }
+    }
+  }
+
+
 
   Future<void> _checkMoodLogStatus() async {
     final user = FirebaseAuth.instance.currentUser;
@@ -230,6 +251,206 @@ class _HomeScreenState extends State<HomeScreen> {
             Navigator.of(context).pop();
           },
           child: const Text('Submit'),
+        ),
+      ],
+    );
+  }
+
+  // Widget _buildDemographicsDialog(BuildContext context) {
+  //   double age = 20;
+  //   double height = 160;
+  //   double weight = 60;
+  //   bool chronicIllness = false;
+  //   bool onMedication = false;
+  //   String gender = 'Male';
+  //   double screenTime = 5;
+  //   double physicalActivity = 3;
+  //
+  //   return AlertDialog(
+  //     title: const Text("Let's complete your health profile"),
+  //     content: StatefulBuilder(
+  //       builder: (context, setState) {
+  //         return SingleChildScrollView(
+  //           child: Column(
+  //             children: [
+  //               // DropdownButton<String>(
+  //               //   value: gender,
+  //               //   items: ['Male', 'Female', 'Other']
+  //               //       .map((val) => DropdownMenuItem(value: val, child: Text(val)))
+  //               //       .toList(),
+  //               //   onChanged: (val) => setState(() => gender = val!),
+  //               // ),
+  //               InputDecorator(
+  //                 decoration: InputDecoration(
+  //                   labelText: 'Gender',
+  //                   border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
+  //                   contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+  //                 ),
+  //                 child: DropdownButtonHideUnderline(
+  //                   child: DropdownButton<String>(
+  //                     value: gender,
+  //                     icon: const Icon(Icons.arrow_drop_down),
+  //                     isExpanded: true,
+  //                     items: ['Male', 'Female', 'Other']
+  //                         .map((val) => DropdownMenuItem(value: val, child: Text(val)))
+  //                         .toList(),
+  //                     onChanged: (val) => setState(() => gender = val!),
+  //                   ),
+  //                 ),
+  //               ),
+  //
+  //               _sliderField('Age', age, 10, 80, (val) => setState(() => age = val)),
+  //               _sliderField('Height (cm)', height, 100, 210, (val) => setState(() => height = val)),
+  //               _sliderField('Weight (kg)', weight, 30, 150, (val) => setState(() => weight = val)),
+  //               _switchField('Chronic Illness?', chronicIllness, (val) => setState(() => chronicIllness = val)),
+  //               _switchField('On Medication?', onMedication, (val) => setState(() => onMedication = val)),
+  //               _sliderField('Screen time (hrs/day)', screenTime, 0, 12, (val) => setState(() => screenTime = val)),
+  //               _sliderField('Physical activity (hrs/week)', physicalActivity, 0, 15, (val) => setState(() => physicalActivity = val)),
+  //             ],
+  //           ),
+  //         );
+  //       },
+  //     ),
+  //     actions: [
+  //       ElevatedButton(
+  //         onPressed: () async {
+  //           final user = FirebaseAuth.instance.currentUser;
+  //           await FirebaseFirestore.instance.collection('users').doc(user!.uid).set({
+  //             'demographics': {
+  //               'age': age.toInt(),
+  //               'height': height.toInt(),
+  //               'weight': weight.toInt(),
+  //               'gender': gender,
+  //               'chronicIllness': chronicIllness,
+  //               'onMedication': onMedication,
+  //               'screenTime': screenTime.toInt(),
+  //               'physicalActivity': physicalActivity.toInt()
+  //             }
+  //           }, SetOptions(merge: true));
+  //           Navigator.of(context).pop();
+  //         },
+  //         child: const Text("Save", style: TextStyle(color: Colors.white)),
+  //         style: ElevatedButton.styleFrom(backgroundColor: Color(0xFF1B5E3A)),
+  //       ),
+  //     ],
+  //   );
+  // }
+  Widget _buildDemographicsDialog(BuildContext context) {
+    double age = 20;
+    double height = 160;
+    double weight = 60;
+    bool chronicIllness = false;
+    bool onMedication = false;
+    String gender = 'Male';
+    double screenTime = 5;
+    double physicalActivity = 3;
+
+    return AlertDialog(
+      title: const Text(
+        "Complete Your Health Profile",
+        style: TextStyle(
+          color: Color(0xFF1B5E3A),
+          fontSize: 20,
+          fontWeight: FontWeight.bold,
+        ),
+        textAlign: TextAlign.center,
+      ),
+      content: StatefulBuilder(
+        builder: (context, setState) {
+          return SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 4.0, horizontal: 2.0),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  InputDecorator(
+                    decoration: InputDecoration(
+                      labelText: 'Gender',
+                      labelStyle: const TextStyle(color: Color(0xFF1B5E3A)),
+                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(8.0)),
+                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                    ),
+                    child: DropdownButtonHideUnderline(
+                      child: DropdownButton<String>(
+                        value: gender,
+                        icon: const Icon(Icons.arrow_drop_down),
+                        isExpanded: true,
+                        items: ['Male', 'Female', 'Other']
+                            .map((val) => DropdownMenuItem(value: val, child: Text(val)))
+                            .toList(),
+                        onChanged: (val) => setState(() => gender = val!),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  _sliderField('Age', age, 10, 80, (val) => setState(() => age = val)),
+                  _sliderField('Height (cm)', height, 100, 210, (val) => setState(() => height = val)),
+                  _sliderField('Weight (kg)', weight, 30, 150, (val) => setState(() => weight = val)),
+                  _switchField('Chronic Illness?', chronicIllness, (val) => setState(() => chronicIllness = val)),
+                  _switchField('On Medication?', onMedication, (val) => setState(() => onMedication = val)),
+                  _sliderField('Screen time (hrs/day)', screenTime, 0, 12, (val) => setState(() => screenTime = val)),
+                  _sliderField('Physical activity (hrs/week)', physicalActivity, 0, 15, (val) => setState(() => physicalActivity = val)),
+                ],
+              ),
+            ),
+          );
+        },
+      ),
+      actions: [
+        ElevatedButton(
+          onPressed: () async {
+            final user = FirebaseAuth.instance.currentUser;
+            await FirebaseFirestore.instance.collection('users').doc(user!.uid).set({
+              'demographics': {
+                'age': age.toInt(),
+                'height': height.toInt(),
+                'weight': weight.toInt(),
+                'gender': gender,
+                'chronicIllness': chronicIllness,
+                'onMedication': onMedication,
+                'screenTime': screenTime.toInt(),
+                'physicalActivity': physicalActivity.toInt()
+              }
+            }, SetOptions(merge: true));
+            Navigator.of(context).pop();
+          },
+          child: const Text("Save", style: TextStyle(color: Colors.white)),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: Color(0xFF1B5E3A),
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sliderField(String label, double value, double min, double max, Function(double) onChanged) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('$label: ${value.toInt()}'),
+        Slider(
+          value: value,
+          min: min,
+          max: max,
+          divisions: (max - min).toInt(),
+          label: value.toInt().toString(),
+          onChanged: onChanged,
+          activeColor: Color(0xFF4CAF50),
+        ),
+      ],
+    );
+  }
+
+  Widget _switchField(String label, bool value, Function(bool) onChanged) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        Text(label),
+        Switch(
+          value: value,
+          onChanged: onChanged,
+          activeColor: Color(0xFF388E3C),
         ),
       ],
     );
