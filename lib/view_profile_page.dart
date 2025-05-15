@@ -1,4 +1,10 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'edit_personal_info_page.dart';
+import 'faq_screen.dart'; // Make sure this import points to your FAQScreen file
+import 'login.dart'; // Import your LoginPage
 
 class ViewProfilePage extends StatefulWidget {
   const ViewProfilePage({super.key});
@@ -9,6 +15,72 @@ class ViewProfilePage extends StatefulWidget {
 
 class _ProfileScreenState extends State<ViewProfilePage> {
   static const Color greenColor = Color(0xFF4CAF50);
+  String userName = '';
+  String userEmail = '';
+  bool notificationsEnabled = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchUserData();
+    _loadNotificationPreference();
+  }
+
+  Future<void> _fetchUserData() async {
+    final user = FirebaseAuth.instance.currentUser;
+    if (user != null) {
+      setState(() {
+        userEmail = user.email ?? '';
+      });
+
+      final doc = await FirebaseFirestore.instance.collection('users').doc(user.uid).get();
+      if (doc.exists) {
+        setState(() {
+          userName = doc.data()?['name'] ?? 'User';
+        });
+      }
+    }
+  }
+
+  Future<void> _loadNotificationPreference() async {
+    final prefs = await SharedPreferences.getInstance();
+    setState(() {
+      notificationsEnabled = prefs.getBool('notificationsEnabled') ?? true;
+    });
+  }
+
+  Future<void> _toggleNotification(bool value) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('notificationsEnabled', value);
+    setState(() {
+      notificationsEnabled = value;
+    });
+  }
+
+  void _navigateToEditPersonalInfo() {
+    Navigator.push(context, MaterialPageRoute(
+      builder: (_) => EditPersonalInfoPage(
+        initialName: userName,
+        initialEmail: userEmail,
+      ),
+    )).then((_) => _fetchUserData());
+  }
+
+  void _navigateToFAQ() {
+    Navigator.push(
+      context,
+      MaterialPageRoute(builder: (_) => const FAQScreen()),
+    );
+  }
+
+  Future<void> _logout() async {
+    await FirebaseAuth.instance.signOut();
+    Navigator.pushAndRemoveUntil(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+          (route) => false,
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,29 +120,31 @@ class _ProfileScreenState extends State<ViewProfilePage> {
                       radius: 30,
                       child: Icon(Icons.person, color: Colors.white),
                     ),
-                    title: const Text('Angelina Jolie',
-                        style: TextStyle(fontWeight: FontWeight.bold)),
-                    subtitle: const Text('Weight Management Program'),
-                    trailing: Container(
-                      padding:
-                      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                      decoration: BoxDecoration(
-                        color: greenColor,
-                        borderRadius: BorderRadius.circular(20),
+                    title: Text(userName.isEmpty ? 'Loading...' : userName,
+                        style: const TextStyle(fontWeight: FontWeight.bold)),
+                    // subtitle: const Text('Weight Management Program'),
+                    trailing: GestureDetector(
+                      onTap: _navigateToEditPersonalInfo,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: greenColor,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: const Text('Edit',
+                            style: TextStyle(color: Colors.white, fontSize: 12)),
                       ),
-                      child: const Text('Edit',
-                          style: TextStyle(color: Colors.white, fontSize: 12)),
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [
-                      _infoBox('180cm', 'Height'),
-                      _infoBox('65kg', 'Weight'),
-                      _infoBox('22y', 'Age'),
-                    ],
-                  )
+                  // Row(
+                    // mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    // children: [
+                    //   _infoBox('180cm', 'Height'),
+                    //   _infoBox('65kg', 'Weight'),
+                    //   _infoBox('22y', 'Age'),
+                  //   ],
+                  // )
                 ],
               ),
             ),
@@ -78,18 +152,32 @@ class _ProfileScreenState extends State<ViewProfilePage> {
 
             // Account Section
             _sectionCard('Account', [
-              _listTile(Icons.person_outline, 'Personal Info'),
-              _listTile(Icons.lock_outline, 'Privacy'),
-              _listTile(Icons.history, 'Activity History'),
-              _listTile(Icons.logout, 'Logout'),
+              ListTile(
+                leading: Icon(Icons.person_outline, color: Colors.grey.shade600),
+                title: const Text('Personal Info'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: _navigateToEditPersonalInfo,
+              ),
+              ListTile(
+                leading: Icon(Icons.question_answer_outlined, color: Colors.grey.shade600),
+                title: const Text('FAQs'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: _navigateToFAQ,
+              ),
+              ListTile(
+                leading: Icon(Icons.logout, color: Colors.grey.shade600),
+                title: const Text('Logout'),
+                trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                onTap: _logout,
+              ),
             ]),
             const SizedBox(height: 16),
 
             // Notification
             _sectionCard('Notifications', [
               SwitchListTile(
-                value: true,
-                onChanged: (v) {},
+                value: notificationsEnabled,
+                onChanged: _toggleNotification,
                 title: const Text('App Notifications'),
                 activeColor: greenColor,
               )
@@ -143,12 +231,3 @@ class _ProfileScreenState extends State<ViewProfilePage> {
       ),
     );
   }
-
-  Widget _listTile(IconData icon, String label) {
-    return ListTile(
-      leading: Icon(icon, color: Colors.grey.shade600),
-      title: Text(label),
-      trailing: const Icon(Icons.arrow_forward_ios, size: 16),
-    );
-  }
-}
