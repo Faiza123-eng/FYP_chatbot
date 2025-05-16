@@ -6,6 +6,8 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'dart:convert'; // For potential direct HTTP calls
 import 'package:http/http.dart' as http; // Add this dependency to your pubspec.yaml
 import 'package:cloud_firestore/cloud_firestore.dart'; // Added for subscription state update
+import 'package:provider/provider.dart'; // Add this for accessing the payment provider
+import 'payment_state_provider.dart'; // Import our new provider
 
 class CreditCardPaymentScreen extends StatefulWidget {
   final String name;
@@ -361,13 +363,16 @@ class _CreditCardPaymentScreenState extends State<CreditCardPaymentScreen> {
         });
       }
 
+      // Update payment state using our provider
+      final paymentProvider = Provider.of<PaymentStateProvider>(context, listen: false);
+      await paymentProvider.markAsPaid();
+
       // Show success dialog
       if (!mounted) return;
       await _showSuccessDialog();
 
       // Return to previous screen with success result
       Navigator.of(context).pop(true);
-
     } catch (e) {
       print("PAYMENT ERROR: $e");
 
@@ -431,7 +436,7 @@ class _CreditCardPaymentScreenState extends State<CreditCardPaymentScreen> {
                 ),
                 const SizedBox(height: 8),
                 const Text(
-                  'You now have access to personalized therapeutic exercises for one session.',
+                  'You now have access to all therapeutic exercises.',
                   textAlign: TextAlign.center,
                 ),
               ],
