@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'payment_state_provider.dart';
 import 'subscription_screen.dart';
 
 class DepressionScreen extends StatefulWidget {
@@ -10,8 +12,6 @@ class DepressionScreen extends StatefulWidget {
 }
 
 class _DepressionScreenState extends State<DepressionScreen> {
-
-  // List of exercises for Depression
   final List<Map<String, dynamic>> exercises = [
     {
       'title': 'Mindful Walking for Depression',
@@ -71,9 +71,11 @@ class _DepressionScreenState extends State<DepressionScreen> {
   }
 
   void _launchExercise(int index) async {
+    final paymentState = Provider.of<PaymentStateProvider>(context, listen: false);
     final exercise = exercises[index];
 
-    if (exercise['locked']) {
+    // If user has paid, treat all exercises as unlocked
+    if (exercise['locked'] && !paymentState.hasPaid) {
       _showLockedPrompt();
     } else {
       final url = Uri.parse(exercise['url']);
@@ -89,57 +91,66 @@ class _DepressionScreenState extends State<DepressionScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 200,
-            pinned: true,
-            flexibleSpace: FlexibleSpaceBar(
-              titlePadding: const EdgeInsets.only(left: 16.0, bottom: 16.0),
-              title: const Text('Depression Exercises', style: TextStyle(color: Colors.white, fontSize: 20,fontWeight: FontWeight.bold)),
-              background: Image.asset(
-                'assets/images/flower2.jpg',
-                fit: BoxFit.cover,
-              ),
-            ),
-          ),
-          SliverToBoxAdapter(
-            child: Container(
-              padding: const EdgeInsets.all(16),
-              child: const Text(
-                'Tap an exercise to begin. Unlock all to access the full set.',
-                style: TextStyle(fontSize: 16),
-              ),
-            ),
-          ),
-          SliverList(
-            delegate: SliverChildBuilderDelegate(
-                  (context, index) {
-                final exercise = exercises[index];
-
-                return Card(
-                  margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                  elevation: 4,
-                  child: ListTile(
-                    leading: CircleAvatar(
-                      backgroundColor: Colors.green.shade100,
-                      child: Icon(exercise['icon'], color: Colors.green),
-                    ),
-                    title: Text(exercise['title']),
-                    subtitle: Text('${exercise['type']} • ${exercise['duration']}'),
-                    trailing: exercise['locked']
-                        ? const Icon(Icons.lock, color: Colors.grey)
-                        : const Icon(Icons.play_arrow, color: Colors.green),
-                    onTap: () => _launchExercise(index),
+    return Consumer<PaymentStateProvider>(
+      builder: (context, paymentState, child) {
+        return Scaffold(
+          body: CustomScrollView(
+            slivers: [
+              SliverAppBar(
+                expandedHeight: 200,
+                pinned: true,
+                flexibleSpace: FlexibleSpaceBar(
+                  titlePadding: const EdgeInsets.only(left: 16.0, bottom: 16.0),
+                  title: const Text('Depression Exercises',
+                      style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
+                  background: Image.asset(
+                    'assets/images/flower2.jpg',
+                    fit: BoxFit.cover,
                   ),
-                );
-              },
-              childCount: exercises.length,
-            ),
+                ),
+              ),
+              SliverToBoxAdapter(
+                child: Container(
+                  padding: const EdgeInsets.all(16),
+                  child: Text(
+                    paymentState.hasPaid
+                        ? 'All exercises unlocked! Tap to begin.'
+                        : 'Tap an exercise to begin. Unlock all to access the full set.',
+                    style: const TextStyle(fontSize: 16),
+                  ),
+                ),
+              ),
+              SliverList(
+                delegate: SliverChildBuilderDelegate(
+                      (context, index) {
+                    final exercise = exercises[index];
+                    // If user has paid, show all exercises as unlocked
+                    final isLocked = paymentState.hasPaid ? false : exercise['locked'];
+
+                    return Card(
+                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      elevation: 4,
+                      child: ListTile(
+                        leading: CircleAvatar(
+                          backgroundColor: Colors.green.shade100,
+                          child: Icon(exercise['icon'], color: Colors.green),
+                        ),
+                        title: Text(exercise['title']),
+                        subtitle: Text('${exercise['type']} • ${exercise['duration']}'),
+                        trailing: isLocked
+                            ? const Icon(Icons.lock, color: Colors.grey)
+                            : const Icon(Icons.play_arrow, color: Colors.green),
+                        onTap: () => _launchExercise(index),
+                      ),
+                    );
+                  },
+                  childCount: exercises.length,
+                ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
