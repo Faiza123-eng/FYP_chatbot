@@ -10,7 +10,7 @@ import 'HomeScreen.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:provider/provider.dart';
 import 'favorites_provider.dart';
-
+import 'payment_state_provider.dart';  // Added import for PaymentStateProvider
 
 // Firebase configuration
 const firebaseOptions = FirebaseOptions(
@@ -47,12 +47,14 @@ Future<void> main() async {
   }
 
   runApp(
-    ChangeNotifierProvider(
-      create: (_) => FavoritesProvider(),
+    MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (_) => FavoritesProvider()),
+        ChangeNotifierProvider(create: (_) => PaymentStateProvider()),
+      ],
       child: const HeartHeardApp(),
     ),
   );
-  ;
 }
 
 Future<FirebaseApp> initializeFirebase() async {
