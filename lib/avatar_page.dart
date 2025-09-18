@@ -14,7 +14,7 @@ class AvatarPage extends StatefulWidget {
 }
 
 class AvatarPageState extends State<AvatarPage> {
-  static const String API_KEY = 'AIzaSyAvoJ7vK5LgtsyxekAAiHDqDVSZZaVn1dE';
+  static const String API_KEY = 'Your API Key';
 // AIzaSyDFwzr66r0zpoWw31aPTZoQjcsYMhRncUo
   //AIzaSyCmK9rG9HjQC4IXia7WDysmSwjCv3b4GuI
   // AIzaSyAvoJ7vK5LgtsyxekAAiHDqDVSZZaVn1dE
